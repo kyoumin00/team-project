@@ -1,0 +1,201 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Calendar from "./components/Calendar.jsx";
+import ConcertCard from "./components/ConcertCard.jsx";
+import ConcertModal from "./components/ConcertModal.jsx";
+import { fetchConcertsByMonth, fetchConcertById, isMockMode } from "./api.js";
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+export default function App() {
+  const now = new Date();
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth()); // 0-based
+
+  const [concerts, setConcerts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD"
+  const [modalConcert, setModalConcert] = useState(null);
+  const [modalLoading, setModalLoading] = useState(false);
+
+  const listRef = useRef(null);
+
+  const monthStr = `${year}-${pad(month + 1)}`;
+
+  // 월이 바뀔 때마다 해당 월 콘서트 로드
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    fetchConcertsByMonth(monthStr)
+      .then((items) => {
+        if (!cancelled) setConcerts(items);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || "불러오기 실패");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [monthStr]);
+
+  // 월 이동 시 선택 날짜 초기화
+  const goPrev = useCallback(() => {
+    setSelectedDate(null);
+    setMonth((m) => {
+      if (m === 0) {
+        setYear((y) => y - 1);
+        return 11;
+      }
+      return m - 1;
+    });
+  }, []);
+
+  const goNext = useCallback(() => {
+    setSelectedDate(null);
+    setMonth((m) => {
+      if (m === 11) {
+        setYear((y) => y + 1);
+        return 0;
+      }
+      return m + 1;
+    });
+  }, []);
+
+  const goToday = useCallback(() => {
+    const t = new Date();
+    setYear(t.getFullYear());
+    setMonth(t.getMonth());
+    setSelectedDate(null);
+  }, []);
+
+  // 캘린더 날짜 클릭 → 해당 날짜로 필터 + 목록으로 스크롤
+  const onSelectDate = useCallback((dateStr) => {
+    setSelectedDate((prev) => (prev === dateStr ? null : dateStr));
+    // 목록 영역으로 부드럽게 스크롤
+    requestAnimationFrame(() => {
+      listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
+
+  // 콘서트 클릭 → 상세 모달
+  const openConcert = useCallback(async (concert) => {
+    setModalConcert(concert); // 우선 목록 데이터로 즉시 표시
+    setModalLoading(true);
+    try {
+      const full = await fetchConcertById(concert.id);
+      setModalConcert(full);
+    } catch {
+      // 상세 조회 실패 시 목록 데이터 유지
+    } finally {
+      setModalLoading(false);
+    }
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setModalConcert(null);
+    setModalLoading(false);
+  }, []);
+
+  // 선택 날짜에 따라 목록 필터
+  const visibleConcerts = useMemo(() => {
+    if (!selectedDate) return concerts;
+    return concerts.filter((c) => c.date === selectedDate);
+  }, [concerts, selectedDate]);
+
+  return (
+    <div className="app">
+      <header className="hero">
+        <div className="hero-inner">
+          <h1 className="brand">🎫 콘캘</h1>
+          <p className="tagline">국내 콘서트와 행사 일정을 한눈에</p>
+          <p className="hero-sub">
+            캘린더에서 날짜를 고르고, 콘서트를 눌러 상세 정보를 확인하세요.
+          </p>
+          <button
+            className="scroll-cue"
+            onClick={() =>
+              listRef.current?.scrollIntoView({ behavior: "smooth" })
+            }
+          >
+            이번 달 콘서트 보기 ↓
+          </button>
+        </div>
+      </header>
+
+      {isMockMode && (
+        <div className="mock-banner">
+          데모 모드 · 샘플 데이터 표시 중 (AWS API 연결 시 실제 데이터로 전환)
+        </div>
+      )}
+
+      <main className="content">
+        <section className="calendar-section">
+          <Calendar
+            year={year}
+            month={month}
+            concerts={concerts}
+            selectedDate={selectedDate}
+            onPrev={goPrev}
+            onNext={goNext}
+            onToday={goToday}
+            onSelectDate={onSelectDate}
+          />
+        </section>
+
+        <section className="list-section" ref={listRef}>
+          <div className="list-header">
+            <h2>
+              {selectedDate
+                ? `${selectedDate} 콘서트`
+                : `${year}년 ${month + 1}월 콘서트`}
+            </h2>
+            {selectedDate && (
+              <button
+                className="clear-filter"
+                onClick={() => setSelectedDate(null)}
+              >
+                전체 보기
+              </button>
+            )}
+          </div>
+
+          {loading && <div className="status">불러오는 중…</div>}
+          {error && <div className="status error">오류: {error}</div>}
+
+          {!loading && !error && visibleConcerts.length === 0 && (
+            <div className="status empty">
+              {selectedDate
+                ? "이 날에는 등록된 콘서트가 없어요."
+                : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
+            </div>
+          )}
+
+          <div className="concert-list">
+            {visibleConcerts.map((c) => (
+              <ConcertCard key={c.id} concert={c} onClick={openConcert} />
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <p>콘캘 · 콘서트 캘린더 — AWS (S3 · CloudFront · Lambda · DynamoDB)</p>
+      </footer>
+
+      {modalConcert && (
+        <ConcertModal
+          concert={modalConcert}
+          loading={modalLoading}
+          onClose={closeModal}
+        />
+      )}
+    </div>
+  );
+}

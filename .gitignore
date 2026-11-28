@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# build output
+frontend/dist/
+backend/.aws-sam/
+
+# env
+.env
+.env.local
+frontend/.env
+
+# logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

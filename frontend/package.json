@@ -1,0 +1,23 @@
+{
+  "name": "concert-calendar-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0"
+  },
+  "comment": "overrides: Windows Application Control 정책이 rollup 네이티브 바이너리를 막을 때 WASM 버전으로 대체합니다.",
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.21.0"
+  }
+}
