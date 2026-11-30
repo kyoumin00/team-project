@@ -541,3 +541,26 @@ body {
     height: 54px;
   }
 }
+
+/* 티켓팅 연습 게임 (iframe 임베드) */
+.game-section {
+  margin-top: 8px;
+}
+.game-frame-wrap {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f4f2f8;
+}
+.game-frame {
+  display: block;
+  width: 100%;
+  height: 720px;
+  border: 0;
+}
+@media (max-width: 640px) {
+  .game-frame {
+    height: 560px;
+  }
+}

@@ -20,8 +20,22 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD"
   const [modalConcert, setModalConcert] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [gameOpen, setGameOpen] = useState(false);
 
   const listRef = useRef(null);
+  const gameRef = useRef(null);
+
+  const toggleGame = useCallback(() => {
+    setGameOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        requestAnimationFrame(() => {
+          gameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      return next;
+    });
+  }, []);
 
   const monthStr = `${year}-${pad(month + 1)}`;
 
@@ -182,6 +196,32 @@ export default function App() {
               <ConcertCard key={c.id} concert={c} onClick={openConcert} />
             ))}
           </div>
+        </section>
+
+        <section className="game-section" ref={gameRef}>
+          <div className="list-header">
+            <h2>🍇 티켓팅 연습 게임</h2>
+            <button
+              className="clear-filter"
+              onClick={toggleGame}
+              aria-expanded={gameOpen}
+            >
+              {gameOpen ? "게임 닫기" : "게임 열기"}
+            </button>
+          </div>
+          <p className="status">
+            포도알 까기 — 예매가 열리면 좌석을 빠르게 눌러 예매해 보세요.
+          </p>
+          {gameOpen && (
+            <div className="game-frame-wrap">
+              <iframe
+                className="game-frame"
+                src="grape-game.html"
+                title="티켓팅 연습 게임"
+                loading="lazy"
+              />
+            </div>
+          )}
         </section>
       </main>
 

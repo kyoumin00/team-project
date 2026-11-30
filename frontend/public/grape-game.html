@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포도알 잡기 - 티켓팅 연습</title>
+<style>
+:root{
+  --paper:#f4f2f8; --panel:#fff; --ink:#1f1a2e; --sub:#6b6580; --line:#e1ddec;
+  --seat:#dcd8e6; --grape:#6a3fd0; --grape-late:#cfc6e6; --danger:#d4344a; --ok:#1f9d6b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:20px 12px 40px;
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:1.7rem;margin:0 0 2px;letter-spacing:-.02em}
+.lead{margin:0 0 16px;color:var(--sub);font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;color:var(--sub)}
+.stat b{display:block;font-size:1.25rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.stage{text-align:center;background:var(--ink);color:#fff;border-radius:6px 6px 24px 24px;padding:8px;font-size:.85rem;margin:0 14% 12px}
+.map{display:grid;grid-template-columns:repeat(32,minmax(16px,1fr));gap:2px;overflow-x:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.seat{position:relative;aspect-ratio:1;border:0;background:none;padding:0;cursor:default}
+.seat::after{content:"";position:absolute;inset:28%;border-radius:50%;background:var(--seat)}
+.seat.grape{cursor:pointer}
+.seat.grape::after{background:var(--grape);animation:pop .12s ease-out}
+.seat.late::after{background:var(--grape-late)}
+.seat.picked::after{background:var(--ok);animation:none}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 2px 0;font-size:.82rem;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.overlay{position:fixed;inset:0;background:rgba(31,26,46,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay[hidden]{display:none}
+.modal{position:relative;width:100%;max-width:380px;background:var(--panel);border-radius:14px;padding:24px 22px 22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 8px;font-size:1.25rem;letter-spacing:-.01em}
+.modal p{margin:0 0 14px;color:var(--sub);font-size:.92rem}
+.modal.bad h2{color:var(--danger)}
+.close{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--paper);
+  font-size:1.3rem;line-height:1;color:var(--ink);cursor:pointer}
+.close:hover{background:var(--line)}
+dl{margin:0 0 16px;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+dt{color:var(--sub)} dd{margin:0;font-weight:600;text-align:right}
+.btn{width:100%;border:0;border-radius:10px;background:var(--grape);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;padding:14px;cursor:pointer}
+.btn:hover{background:#5a33b8}
+:focus-visible{outline:3px solid #b79cff;outline-offset:2px}
+.big{font-size:2rem;font-weight:800;color:var(--ok);margin:4px 0 12px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.seat.grape::after{animation:none}}
+.home{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 22px;text-align:center}
+.poster{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:22px;background:var(--paper)}
+.poster b{display:block;font-size:1.15rem}
+.poster span{color:var(--sub);font-size:.9rem}
+.count{font-size:3.4rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--grape);line-height:1.2}
+.count-label{color:var(--sub);font-size:.92rem;margin:0 0 18px}
+.btn:disabled,.btn:disabled:hover{background:#cfcadb;color:#8b86a0;cursor:not-allowed}
+.note{margin:0 0 12px;color:var(--sub);font-size:.9rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>포도알 잡기</h1>
+  <p class="lead">예매가 열리면 예매하기를 누르고, 사라지기 전에 포도알을 잡아 결제하기까지 눌러 보세요.</p>
+
+  <section class="home" id="home">
+    <div class="poster"><b>가상 콘서트 예매</b><span>누르는 시간이 늦을수록 남은 포도알이 줄어요</span></div>
+    <div class="count" id="count" hidden></div>
+    <p class="count-label" id="countLabel"></p>
+    <button class="btn" id="startBtn" type="button">연습 시작</button>
+    <button class="btn" id="bookBtn" type="button" disabled hidden>예매하기</button>
+  </section>
+
+  <section id="game" hidden>
+    <p class="note" id="note"></p>
+    <div class="stats">
+      <div class="stat">걸린 시간<b id="time">0.00초</b></div>
+      <div class="stat">잔여 좌석<b id="left">-</b></div>
+      <div class="stat">놓친 횟수<b id="fails">0회</b></div>
+      <div class="stat">최고 기록<b id="best">-</b></div>
+    </div>
+    <div class="stage">STAGE</div>
+    <div class="map" id="map" aria-label="좌석 배치도"></div>
+    <div class="legend">
+      <span><i style="background:var(--grape)"></i>선택 가능</span>
+      <span><i style="background:var(--grape-late)"></i>흐려지면 이미 늦은 좌석</span>
+      <span><i style="background:var(--seat)"></i>이미 선택된 좌석</span>
+      <span>무대 쪽 앞줄부터 한꺼번에 사라져요</span>
+    </div>
+  </section>
+</main>
+
+<!-- 늦게 잡았을 때 -->
+<div class="overlay" id="takenBox" hidden>
+  <div class="modal bad" role="alertdialog" aria-labelledby="takenTitle">
+    <button class="close" id="takenClose" type="button" aria-label="닫기">×</button>
+    <h2 id="takenTitle">이미 선택된 좌석입니다</h2>
+    <p>다른 사람이 먼저 선택했어요. 창을 닫고 다른 포도알을 잡아 보세요. 그동안에도 좌석은 계속 사라져요.</p>
+  </div>
+</div>
+
+<!-- 가상 결제창 -->
+<div class="overlay" id="payBox" hidden>
+  <div class="modal" role="dialog" aria-labelledby="payTitle">
+    <h2 id="payTitle">결제하기</h2>
+    <p>연습용 가상 결제창입니다. 실제 결제는 이루어지지 않습니다.</p>
+    <dl>
+      <div><dt>선택 좌석</dt><dd id="paySeat"></dd></div>
+      <div><dt>좌석 등급</dt><dd>R석</dd></div>
+      <div><dt>티켓 금액</dt><dd>132,000원</dd></div>
+      <div><dt>예매 수수료</dt><dd>4,000원</dd></div>
+      <div><dt>결제 금액</dt><dd>136,000원</dd></div>
+    </dl>
+    <button class="btn" id="payBtn" type="button">결제하기</button>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="overlay" id="doneBox" hidden>
+  <div class="modal">
+    <h2>예매 성공!</h2>
+    <div class="big" id="doneTime"></div>
+    <p id="doneInfo"></p>
+    <button class="btn" id="retryBtn" type="button">다시 하기</button>
+  </div>
+</div>
+
+<!-- 매진 -->
+<div class="overlay" id="soldBox" hidden>
+  <div class="modal bad" role="alertdialog" aria-labelledby="soldTitle">
+    <h2 id="soldTitle">매진되었습니다</h2>
+    <p id="soldInfo"></p>
+    <button class="btn" id="soldRetry" type="button">다시 하기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COUNTDOWN = 5000;       // 예매가 열릴 때까지 기다리는 시간(ms)
+  const COLS = 32, ROWS = 22;   // 좌석 수 (CSS의 repeat(32, ...)와 맞춰 주세요)
+  const START_DELAY = 300;      // 예매가 열린 뒤 포도알이 꽉 차 있는 시간(ms)
+  const WAVE_MS = 350;          // 포도알이 한꺼번에 사라지는 간격(ms) - 줄이면 더 빨라져요
+  const ROWS_PER_WAVE = 2;      // 한 번에 사라지는 줄 수 - 클수록 확 사라져요
+  const OVERLAP = 3;            // 클수록 앞줄과 뒷줄이 섞여서 사라져요
+  const DIM_MS = 120;           // 사라지기 직전 흐려지는 시간(ms) - 이때 클릭하면 "이미 선택된 좌석"
+
+  const $ = id => document.getElementById(id);
+  const home = $('home'), game = $('game'), countEl = $('count'), labelEl = $('countLabel');
+  const startBtn = $('startBtn'), bookBtn = $('bookBtn'), noteEl = $('note');
+  const map = $('map'), timeEl = $('time'), leftEl = $('left'), failsEl = $('fails'), bestEl = $('best');
+  const takenBox = $('takenBox'), payBox = $('payBox'), doneBox = $('doneBox'), soldBox = $('soldBox');
+
+  const N = COLS * ROWS;
+  const seats = [];
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seat';
+    b.dataset.i = i;
+    b.setAttribute('aria-label', `${Math.floor(i / COLS) + 1}열 ${i % COLS + 1}번 좌석`);
+    map.appendChild(b);
+    seats.push(b);
+  }
+
+  const takeAt = new Array(N).fill(0);  // 각 좌석이 사라지는 시각 (예매 오픈 기준 ms)
+  const st = new Uint8Array(N);         // 0 선택 가능 · 1 흐려짐 · 2 이미 선택됨
+
+  let state = 'idle';   // idle | waiting | open | playing | blocked | paying | done | soldout
+  let countStart = 0, openAt = 0, pressDelay = 0, fails = 0, remaining = 0, loop = null, pickedLabel = '';
+
+  const fmt = ms => (ms / 1000).toFixed(2) + '초';
+
+  function loadBest() {
+    try { const v = parseFloat(localStorage.getItem('grapeBest')); return isNaN(v) ? null : v; }
+    catch (e) { return null; }
+  }
+  function saveBest(ms) {
+    try { localStorage.setItem('grapeBest', String(ms)); } catch (e) {}
+  }
+  function showBest() {
+    const b = loadBest();
+    bestEl.textContent = b === null ? '-' : fmt(b);
+  }
+
+  function showHome() {
+    state = 'idle';
+    clearInterval(loop);
+    game.hidden = true; home.hidden = false;
+    countEl.hidden = true; bookBtn.hidden = true; startBtn.hidden = false;
+    labelEl.textContent = `연습 시작을 누르면 ${COUNTDOWN / 1000}초 뒤에 예매가 열려요`;
+  }
+
+  function startCountdown() {
+    state = 'waiting';
+    fails = 0;
+    failsEl.textContent = '0회';
+    countStart = performance.now();
+    startBtn.hidden = true;
+    countEl.hidden = false; countEl.textContent = COUNTDOWN / 1000 + '초';
+    bookBtn.hidden = false; bookBtn.disabled = true;
+    labelEl.textContent = '예매 오픈까지';
+    clearInterval(loop);
+    loop = setInterval(tick, 30);
+  }
+
+  // 예매가 열리는 순간부터 포도알이 사라지는 시간이 흘러가요
+  function openSale(now) {
+    state = 'open';
+    openAt = now;
+    for (let i = 0; i < N; i++) {
+      const row = Math.floor(i / COLS);   // 0 = 무대와 가장 가까운 앞줄
+      const wave = Math.floor((row + Math.random() * OVERLAP) / ROWS_PER_WAVE);
+      takeAt[i] = START_DELAY + (wave + 1) * WAVE_MS;
+      st[i] = 0;
+      seats[i].className = 'seat grape';
+    }
+    remaining = N;
+    countEl.textContent = '지금!';
+    labelEl.textContent = '예매가 열렸어요. 예매하기를 누르세요';
+    bookBtn.disabled = false;
+  }
+
+  function sell(elapsed) {
+    for (let i = 0; i < N; i++) {
+      if (st[i] === 2) continue;
+      const t = takeAt[i];
+      if (elapsed >= t) { st[i] = 2; seats[i].className = 'seat'; remaining--; }
+      else if (st[i] === 0 && elapsed >= t - DIM_MS) { st[i] = 1; seats[i].className = 'seat grape late'; }
+    }
+  }
+
+  function soldOut() {
+    state = 'soldout';
+    clearInterval(loop);
+    $('soldInfo').textContent = `모든 좌석이 다른 사람에게 선택됐어요. 예매하기를 ${fmt(pressDelay)} 만에 눌렀어요. 더 빨리 눌러 보세요.`;
+    soldBox.hidden = false;
+    $('soldRetry').focus();
+  }
+
+  function tick() {
+    const now = performance.now();
+    if (state === 'waiting') {
+      const left = COUNTDOWN - (now - countStart);
+      if (left <= 0) openSale(now);
+      else countEl.textContent = Math.ceil(left / 1000) + '초';
+      return;
+    }
+    const elapsed = now - openAt;
+    timeEl.textContent = fmt(elapsed);
+    if (state === 'open' || state === 'playing' || state === 'blocked') sell(elapsed);
+    leftEl.textContent = remaining + '석';
+    if (remaining === 0 && state === 'playing') soldOut();
+  }
+
+  startBtn.addEventListener('click', startCountdown);
+
+  bookBtn.addEventListener('click', () => {
+    if (state !== 'open') return;
+    const now = performance.now();
+    pressDelay = now - openAt;
+    sell(pressDelay);               // 누르기 전에 이미 사라진 좌석을 반영해요
+    state = 'playing';
+    home.hidden = true; game.hidden = false;
+    leftEl.textContent = remaining + '석';
+    noteEl.textContent = `예매하기를 ${fmt(pressDelay)} 만에 눌렀어요. 지금 남은 좌석은 ${remaining}석이에요.`;
+    if (remaining === 0) soldOut();
+  });
+
+  map.addEventListener('click', e => {
+    const seat = e.target.closest('.seat');
+    if (!seat || state !== 'playing') return;
+    const i = +seat.dataset.i;
+    const elapsed = performance.now() - openAt;
+
+    if (elapsed < takeAt[i] - DIM_MS) {
+      // 제때 잡음 -> 가상 결제창
+      state = 'paying';
+      seat.className = 'seat grape picked';
+      const zone = 'ABC'[Math.floor((i % COLS) * 3 / COLS)];
+      pickedLabel = `1층 ${zone}구역 ${Math.floor(i / COLS) + 1}열 ${i % COLS + 1}번`;
+      $('paySeat').textContent = pickedLabel;
+      payBox.hidden = false;
+      $('payBtn').focus();
+    } else {
+      // 늦게 잡음(흐려졌거나 이미 사라진 좌석) -> x 버튼을 눌러야 계속
+      state = 'blocked';
+      fails++;
+      failsEl.textContent = fails + '회';
+      takenBox.hidden = false;
+      $('takenClose').focus();
+    }
+  });
+
+  $('takenClose').addEventListener('click', () => {
+    takenBox.hidden = true;
+    state = 'playing';
+  });
+
+  $('payBtn').addEventListener('click', () => {
+    const ms = performance.now() - openAt;
+    state = 'done';
+    clearInterval(loop);
+    timeEl.textContent = fmt(ms);
+    payBox.hidden = true;
+
+    const prev = loadBest();
+    const record = prev === null || ms < prev;
+    if (record) saveBest(ms);
+    showBest();
+
+    $('doneTime').textContent = fmt(ms);
+    $('doneInfo').textContent = `${pickedLabel} 좌석을 예매했어요. 예매하기 ${fmt(pressDelay)} · 놓친 횟수 ${fails}회` + (record ? ' · 최고 기록 경신!' : '');
+    doneBox.hidden = false;
+    $('retryBtn').focus();
+  });
+
+  $('retryBtn').addEventListener('click', () => { doneBox.hidden = true; showHome(); });
+  $('soldRetry').addEventListener('click', () => { soldBox.hidden = true; showHome(); });
+
+  showBest();
+  showHome();
+})();
+</script>
+</body>
+</html>
