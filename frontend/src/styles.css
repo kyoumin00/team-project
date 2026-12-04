@@ -1,15 +1,16 @@
 :root {
-  --bg: #0f1020;
-  --bg-soft: #1a1b32;
-  --card: #1d1e38;
-  --card-hover: #26274a;
-  --accent: #8b5cf6;
-  --accent-2: #ec4899;
-  --text: #f4f4fb;
-  --text-dim: #a9abc9;
-  --line: #2c2d4f;
-  --sun: #ff6b6b;
-  --sat: #5aa9ff;
+  --bg: #f8f9fa;
+  --bg-soft: #ffffff;
+  --card: #ffffff;
+  --card-hover: #f1f3f5;
+  --accent: #2b2d31;
+  --accent-hover: #1a1b1e;
+  --text: #1a1b1e;
+  --text-dim: #6c757d;
+  --line: #dee2e6;
+  --line-dark: #adb5bd;
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-hover: rgba(0, 0, 0, 0.12);
 }
 
 * {
@@ -41,18 +42,9 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: radial-gradient(
-      1200px 600px at 50% -10%,
-      rgba(139, 92, 246, 0.35),
-      transparent 60%
-    ),
-    radial-gradient(
-      900px 500px at 80% 20%,
-      rgba(236, 72, 153, 0.25),
-      transparent 60%
-    ),
-    var(--bg);
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
   padding: 2rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .hero-inner {
@@ -63,16 +55,14 @@ body {
   font-size: 4rem;
   margin: 0 0 0.5rem;
   letter-spacing: -0.03em;
+  color: var(--accent);
 }
 
 .tagline {
   font-size: 1.6rem;
   font-weight: 700;
   margin: 0 0 0.75rem;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
 }
 
 .hero-sub {
@@ -82,32 +72,33 @@ body {
 }
 
 .scroll-cue {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  background: var(--accent);
   color: white;
   border: none;
   padding: 0.9rem 1.6rem;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+  transition: background 0.15s ease, transform 0.1s;
+  box-shadow: 0 2px 8px var(--shadow);
 }
 
 .scroll-cue:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(236, 72, 153, 0.45);
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--shadow-hover);
 }
 
 /* ---------- Mock banner ---------- */
 .mock-banner {
-  background: rgba(236, 72, 153, 0.15);
-  color: #ffb3d9;
+  background: #fff3cd;
+  color: #856404;
   text-align: center;
   padding: 0.6rem 1rem;
   font-size: 0.9rem;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid #ffeaa7;
+  border-bottom: 1px solid #ffeaa7;
 }
 
 /* ---------- Content ---------- */
@@ -127,8 +118,9 @@ body {
 .calendar {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 12px;
   padding: 1.25rem;
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 .calendar-header {
@@ -152,33 +144,38 @@ body {
 .nav-btn {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--bg-soft);
   color: var(--text);
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .nav-btn:hover {
   background: var(--accent);
+  color: white;
+  border-color: var(--accent);
 }
 
 .today-btn {
   padding: 0 0.9rem;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--bg-soft);
   color: var(--text);
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.15s;
 }
 
 .today-btn:hover {
   border-color: var(--accent);
+  background: var(--accent);
+  color: white;
 }
 
 .calendar-grid {
@@ -200,18 +197,18 @@ body {
 }
 
 .weekday.sun {
-  color: var(--sun);
+  color: var(--text-dim);
 }
 
 .weekday.sat {
-  color: var(--sat);
+  color: var(--text-dim);
 }
 
 .day {
   aspect-ratio: 1 / 1;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
   background: var(--bg-soft);
-  border-radius: 12px;
+  border-radius: 8px;
   color: var(--text);
   cursor: pointer;
   position: relative;
@@ -221,31 +218,37 @@ body {
   justify-content: center;
   gap: 4px;
   font-size: 0.95rem;
-  transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
+  transition: all 0.15s ease;
 }
 
 .day.empty {
   background: transparent;
+  border-color: transparent;
   cursor: default;
 }
 
 .day:not(.empty):hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: var(--accent);
+  box-shadow: 0 2px 6px var(--shadow);
 }
 
 .day.has-event {
-  background: rgba(139, 92, 246, 0.18);
+  background: var(--bg);
+  border-color: var(--line-dark);
+  font-weight: 600;
 }
 
 .day.today {
-  border-color: var(--accent-2);
+  border-color: var(--accent);
+  border-width: 2px;
 }
 
 .day.selected {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent);
   color: white;
   font-weight: 700;
+  border-color: var(--accent);
 }
 
 .event-dot {
@@ -253,7 +256,7 @@ body {
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--accent-2);
+  background: var(--accent);
   color: white;
   font-size: 0.7rem;
   font-weight: 700;
@@ -284,19 +287,22 @@ body {
   border: 1px solid var(--line);
   color: var(--text-dim);
   padding: 0.4rem 0.9rem;
-  border-radius: 999px;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
 }
 
 .clear-filter:hover {
   color: var(--text);
-  border-color: var(--accent);
+  border-color: var(--line-dark);
+  background: var(--bg);
 }
 
 .concert-list {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.75rem;
 }
 
 .concert-card {
@@ -307,24 +313,26 @@ body {
   text-align: left;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 10px;
   padding: 1rem;
   cursor: pointer;
   color: var(--text);
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 .concert-card:hover {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  box-shadow: 0 4px 12px var(--shadow-hover);
+  border-color: var(--line-dark);
 }
 
 .concert-date-badge {
   flex-shrink: 0;
-  width: 64px;
-  height: 64px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  background: var(--accent);
   color: white;
   display: flex;
   flex-direction: column;
@@ -333,8 +341,10 @@ body {
 }
 
 .badge-month {
-  font-size: 0.75rem;
-  opacity: 0.9;
+  font-size: 0.72rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .badge-day {
@@ -350,7 +360,8 @@ body {
 
 .concert-title {
   margin: 0 0 0.2rem;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -358,20 +369,20 @@ body {
 
 .concert-artist {
   margin: 0 0 0.3rem;
-  color: var(--accent);
-  font-size: 0.9rem;
-  font-weight: 600;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .concert-meta {
   margin: 0;
   color: var(--text-dim);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .concert-card-arrow {
-  font-size: 1.6rem;
-  color: var(--text-dim);
+  font-size: 1.3rem;
+  color: var(--line-dark);
 }
 
 /* ---------- Status ---------- */
@@ -381,18 +392,21 @@ body {
   color: var(--text-dim);
   background: var(--card);
   border: 1px dashed var(--line);
-  border-radius: 16px;
+  border-radius: 10px;
+  font-size: 0.95rem;
 }
 
 .status.error {
-  color: #ff9b9b;
+  color: #c0392b;
+  border-color: #f5c6cb;
+  background: #fef2f2;
 }
 
 /* ---------- Modal ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 5, 15, 0.7);
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -404,31 +418,35 @@ body {
 .modal {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 14px;
   width: 100%;
   max-width: 460px;
   max-height: 90vh;
   overflow-y: auto;
   padding: 1.75rem;
   position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
 }
 
 .modal-close {
   position: absolute;
   top: 0.9rem;
   right: 1rem;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: none;
-  background: var(--bg-soft);
-  color: var(--text);
-  font-size: 1.4rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text-dim);
+  font-size: 1.1rem;
   cursor: pointer;
+  transition: all 0.15s;
 }
 
 .modal-close:hover {
   background: var(--accent);
+  color: white;
+  border-color: var(--accent);
 }
 
 .modal-loading {
@@ -439,11 +457,12 @@ body {
 
 .modal-poster {
   width: 100%;
-  height: 180px;
-  border-radius: 14px;
+  height: 160px;
+  border-radius: 10px;
   overflow: hidden;
   margin-bottom: 1.25rem;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--bg);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -466,8 +485,9 @@ body {
 
 .modal-artist {
   margin: 0 0 1.25rem;
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .modal-details {
@@ -503,25 +523,27 @@ body {
 .ticket-btn {
   display: block;
   text-align: center;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  background: var(--accent);
   color: white;
   text-decoration: none;
   padding: 0.9rem;
-  border-radius: 12px;
-  font-weight: 700;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.15s;
 }
 
 .ticket-btn:hover {
-  opacity: 0.92;
+  background: var(--accent-hover);
 }
 
 /* ---------- Footer ---------- */
 .footer {
   text-align: center;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem;
   color: var(--text-dim);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   border-top: 1px solid var(--line);
+  background: var(--card);
 }
 
 /* ---------- Responsive ---------- */
@@ -549,9 +571,9 @@ body {
 .game-frame-wrap {
   margin-top: 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #f4f2f8;
+  background: var(--bg);
 }
 .game-frame {
   display: block;
@@ -610,15 +632,17 @@ body {
 .venue-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 10px;
   padding: 1.25rem;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 .venue-card:hover {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  box-shadow: 0 4px 12px var(--shadow-hover);
+  border-color: var(--line-dark);
 }
 
 .venue-card-header {
@@ -634,19 +658,20 @@ body {
 }
 
 .venue-city {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: white;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--line);
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .venue-capacity {
   margin: 0 0 0.4rem;
-  font-size: 0.9rem;
-  color: var(--accent);
-  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  font-weight: 500;
 }
 
 .venue-address {
@@ -670,7 +695,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 5, 15, 0.7);
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -682,13 +707,14 @@ body {
 .modal-content {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 14px;
   width: 100%;
   max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
   padding: 1.75rem;
   position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
 }
 
 .venue-modal h2 {
@@ -697,9 +723,10 @@ body {
 }
 
 .venue-modal-city {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--text-dim);
+  font-weight: 500;
   margin: 0 0 1.5rem;
+  font-size: 0.95rem;
 }
 
 .venue-modal-section {
@@ -776,16 +803,17 @@ body {
 .search-box {
   display: flex;
   align-items: center;
-  gap: 0;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 0.5rem 0.8rem;
   transition: border-color 0.15s;
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 .search-box:focus-within {
-  border-color: var(--accent);
+  border-color: var(--line-dark);
+  box-shadow: 0 1px 6px var(--shadow-hover);
 }
 
 .search-input {
@@ -804,12 +832,12 @@ body {
 }
 
 .search-clear {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border: none;
   background: transparent;
   color: var(--text-dim);
-  font-size: 1.1rem;
+  font-size: 1rem;
   border-radius: 50%;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -820,20 +848,20 @@ body {
 }
 
 .search-clear:hover {
-  background: var(--bg-soft);
+  background: var(--bg);
   color: var(--text);
 }
 
 .search-btn {
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  background: var(--accent);
   color: white;
-  font-size: 1.1rem;
-  border-radius: 50%;
+  font-size: 1rem;
+  border-radius: 6px;
   cursor: pointer;
-  transition: transform 0.1s, opacity 0.15s;
+  transition: background 0.15s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -841,8 +869,7 @@ body {
 }
 
 .search-btn:hover {
-  transform: scale(1.08);
-  opacity: 0.92;
+  background: var(--accent-hover);
 }
 
 @media (max-width: 560px) {
@@ -855,28 +882,23 @@ body {
 .expand-wrapper {
   display: flex;
   justify-content: center;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .expand-btn {
   background: transparent;
-  border: 1.5px solid var(--line);
-  color: var(--accent);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
   font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  padding: 0.65rem 1.5rem;
-  border-radius: 999px;
+  font-size: 0.88rem;
+  padding: 0.6rem 1.4rem;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  transition: all 0.15s;
 }
 
 .expand-btn:hover {
-  background: var(--bg-soft);
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-.expand-btn:active {
-  transform: translateY(0);
+  background: var(--bg);
+  border-color: var(--line-dark);
+  color: var(--text);
 }
