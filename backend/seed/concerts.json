@@ -9,7 +9,7 @@
     "time": "",
     "price": "전석 154,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "엔믹스 첫 번째 월드투어 인천 공연 (11/27~11/29 중 1일차)."
   },
   {
@@ -22,7 +22,7 @@
     "time": "",
     "price": "전석 154,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "엔믹스 첫 번째 월드투어 인천 공연 (11/27~11/29 중 2일차)."
   },
   {
@@ -35,7 +35,7 @@
     "time": "",
     "price": "전석 154,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "엔믹스 첫 번째 월드투어 인천 공연 (11/27~11/29 중 3일차)."
   },
   {
@@ -48,7 +48,7 @@
     "time": "",
     "price": "전석 143,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "앤더블 팬콘서트 (12/04~12/06 중 1일차)."
   },
   {
@@ -61,7 +61,7 @@
     "time": "",
     "price": "전석 143,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "앤더블 팬콘서트 (12/04~12/06 중 2일차)."
   },
   {
@@ -74,7 +74,7 @@
     "time": "",
     "price": "전석 143,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "앤더블 팬콘서트 (12/04~12/06 중 3일차)."
   },
   {
@@ -87,7 +87,7 @@
     "time": "17:00",
     "price": "스탠딩 VIP석 154,000원 / 스탠딩 R석 121,000원 / 지정석 R석 121,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.melon.com",
     "description": "로꼬 단독 콘서트 'EASY!'."
   },
   {
@@ -100,7 +100,7 @@
     "time": "",
     "price": "전석 198,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "더보이즈 콘서트 'ZENERATION' (12/24~12/27 중 1일차)."
   },
   {
@@ -113,7 +113,7 @@
     "time": "",
     "price": "전석 198,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "더보이즈 콘서트 'ZENERATION' (12/24~12/27 중 2일차)."
   },
   {
@@ -126,7 +126,7 @@
     "time": "",
     "price": "전석 198,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "더보이즈 콘서트 'ZENERATION' (12/24~12/27 중 3일차)."
   },
   {
@@ -139,7 +139,306 @@
     "time": "",
     "price": "전석 198,000원",
     "posterUrl": "",
-    "ticketUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
     "description": "더보이즈 콘서트 'ZENERATION' (12/24~12/27 중 4일차)."
+  },
+  {
+    "id": "jx-2027-01-01",
+    "title": "JX 2027 TOUR ENCORE CONCERT <CORE> in BUSAN",
+    "artist": "JX (김재중·김준수)",
+    "date": "2027-01-01",
+    "venue": "BEXCO 제1전시장",
+    "city": "부산",
+    "time": "",
+    "price": "R석 165,000원 / S석 143,000원 / A석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr",
+    "description": "김재중·김준수 듀오 JX의 2027 투어 앙코르 콘서트. 아시아 투어 대미를 장식하는 부산 3일 공연 (1/1~1/3 중 1일차)."
+  },
+  {
+    "id": "jx-2027-01-02",
+    "title": "JX 2027 TOUR ENCORE CONCERT <CORE> in BUSAN",
+    "artist": "JX (김재중·김준수)",
+    "date": "2027-01-02",
+    "venue": "BEXCO 제1전시장",
+    "city": "부산",
+    "time": "",
+    "price": "R석 165,000원 / S석 143,000원 / A석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr",
+    "description": "김재중·김준수 듀오 JX의 2027 투어 앙코르 콘서트. 부산 3일 공연 (1/1~1/3 중 2일차)."
+  },
+  {
+    "id": "jx-2027-01-03",
+    "title": "JX 2027 TOUR ENCORE CONCERT <CORE> in BUSAN",
+    "artist": "JX (김재중·김준수)",
+    "date": "2027-01-03",
+    "venue": "BEXCO 제1전시장",
+    "city": "부산",
+    "time": "",
+    "price": "R석 165,000원 / S석 143,000원 / A석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr",
+    "description": "김재중·김준수 듀오 JX의 2027 투어 앙코르 콘서트. 부산 3일 공연 (1/1~1/3 중 3일차)."
+  },
+  {
+    "id": "jaurim-2027-01-09",
+    "title": "자우림 콘서트 <MIDNIGHT EXPRESS 2026-2027>",
+    "artist": "자우림 (JAURIM)",
+    "date": "2027-01-09",
+    "venue": "대구 계명아트센터",
+    "city": "대구",
+    "time": "",
+    "price": "VIP석 165,000원 / 일반석 143,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13280",
+    "description": "자우림 연말·연초 전국투어 대구 공연. 서울(12/18~20)·부산(12/25)·대전(1/2)에 이은 투어 마지막 도시. 1997년 데뷔 이래 문학적 가사와 김윤아 특유의 보컬로 한국 록계 최정상을 지키는 밴드."
+  },
+  {
+    "id": "fujii-kaze-2027-01-09",
+    "title": "Fujii Kaze Prema World Tour in Seoul",
+    "artist": "후지이 카제 (藤井風)",
+    "date": "2027-01-09",
+    "venue": "고척 스카이돔",
+    "city": "서울",
+    "time": "18:00",
+    "price": "스탠딩 / 좌석 구분 운영 (약 150,000원~190,000원)",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "일본 싱어송라이터 후지이 카제의 Prema World Tour 서울 공연. 3rd 앨범 'Prema'를 내걸고 아시아·유럽·북미를 순회하는 월드투어의 한국 단독 스타디움 공연. 고척 스카이돔에서 개최."
+  },
+  {
+    "id": "ikon-2027-01-09",
+    "title": "iKON FAN CONCERT in SEOUL -FOUREVER HOMECOMING-",
+    "artist": "아이콘 (iKON)",
+    "date": "2027-01-09",
+    "venue": "세종대학교 대양홀",
+    "city": "서울",
+    "time": "",
+    "price": "전석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr",
+    "description": "아이콘 약 3년 만의 국내 팬콘서트. 4인 체제(김진환·BOBBY·송윤형·정찬우) 완전체로 돌아온 'FOUREVER HOMECOMING'. (1/9~1/10 중 1일차)"
+  },
+  {
+    "id": "ikon-2027-01-10",
+    "title": "iKON FAN CONCERT in SEOUL -FOUREVER HOMECOMING-",
+    "artist": "아이콘 (iKON)",
+    "date": "2027-01-10",
+    "venue": "세종대학교 대양홀",
+    "city": "서울",
+    "time": "",
+    "price": "전석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr",
+    "description": "아이콘 약 3년 만의 국내 팬콘서트. 4인 체제 완전체 'FOUREVER HOMECOMING'. (1/9~1/10 중 2일차)"
+  },
+  {
+    "id": "yonezu-2027-01-14",
+    "title": "KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST",
+    "artist": "요네즈 켄시 (米津玄師)",
+    "date": "2027-01-14",
+    "venue": "인스파이어 아레나",
+    "city": "인천",
+    "time": "",
+    "price": "전석 165,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "일본 최정상 싱어송라이터 요네즈 켄시의 월드투어 'GHOST' 서울(인천) 공연. 'Lemon', '피렌체' 등 히트곡으로 한국 팬들을 만나는 인스파이어 아레나 3일 공연 (1/14·16·17 중 1일차)."
+  },
+  {
+    "id": "yonezu-2027-01-16",
+    "title": "KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST",
+    "artist": "요네즈 켄시 (米津玄師)",
+    "date": "2027-01-16",
+    "venue": "인스파이어 아레나",
+    "city": "인천",
+    "time": "",
+    "price": "전석 165,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "요네즈 켄시 월드투어 'GHOST' 인스파이어 아레나 2일차 (1/14·16·17 중)."
+  },
+  {
+    "id": "yonezu-2027-01-17",
+    "title": "KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST",
+    "artist": "요네즈 켄시 (米津玄師)",
+    "date": "2027-01-17",
+    "venue": "인스파이어 아레나",
+    "city": "인천",
+    "time": "",
+    "price": "전석 165,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "요네즈 켄시 월드투어 'GHOST' 인스파이어 아레나 3일차 (1/14·16·17 중)."
+  },
+  {
+    "id": "taeyeon-2027-01-15",
+    "title": "TAEYEON CONCERT – F.L.Y. in Seoul",
+    "artist": "태연 (TAEYEON)",
+    "date": "2027-01-15",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "19:00",
+    "price": "VIP석 198,000원 / R석 176,000원 / S석 143,000원 / A석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13319",
+    "description": "소녀시대 태연의 7번째 단독 콘서트 'F.L.Y. in Seoul'. 약 1년 10개월 만의 솔로 투어 개막 공연. 서울을 시작으로 마카오·방콕·홍콩·타이베이·도쿄 아시아 6개 도시 순회. 전석 매진. (1/15~17 중 1일차)"
+  },
+  {
+    "id": "taeyeon-2027-01-16",
+    "title": "TAEYEON CONCERT – F.L.Y. in Seoul",
+    "artist": "태연 (TAEYEON)",
+    "date": "2027-01-16",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "17:00",
+    "price": "VIP석 198,000원 / R석 176,000원 / S석 143,000원 / A석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13319",
+    "description": "소녀시대 태연의 7번째 단독 콘서트 'F.L.Y. in Seoul'. 전석 매진. (1/15~17 중 2일차)"
+  },
+  {
+    "id": "taeyeon-2027-01-17",
+    "title": "TAEYEON CONCERT – F.L.Y. in Seoul",
+    "artist": "태연 (TAEYEON)",
+    "date": "2027-01-17",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "17:00",
+    "price": "VIP석 198,000원 / R석 176,000원 / S석 143,000원 / A석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13319",
+    "description": "소녀시대 태연의 7번째 단독 콘서트 'F.L.Y. in Seoul'. 전석 매진. (1/15~17 중 3일차)"
+  },
+  {
+    "id": "junho-2027-01-15",
+    "title": "2027 LEE JUNHO FAN-CON <Twilight>",
+    "artist": "이준호 (LEE JUNHO)",
+    "date": "2027-01-15",
+    "venue": "ticketLINK 라이브 아레나",
+    "city": "서울",
+    "time": "",
+    "price": "VIP석 165,000원 / R석 143,000원 / S석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr/product/6725",
+    "description": "2PM 이준호의 팬 콘서트 'Twilight'. 낮과 밤이 만나는 특별한 시간을 주제로 한 감성 무대. ticketLINK LIVE ARENA(구 SK 올림픽 핸드볼 경기장)에서 개최. (1/15~17 중 1일차)"
+  },
+  {
+    "id": "junho-2027-01-16",
+    "title": "2027 LEE JUNHO FAN-CON <Twilight>",
+    "artist": "이준호 (LEE JUNHO)",
+    "date": "2027-01-16",
+    "venue": "ticketLINK 라이브 아레나",
+    "city": "서울",
+    "time": "",
+    "price": "VIP석 165,000원 / R석 143,000원 / S석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr/product/6725",
+    "description": "2PM 이준호의 팬 콘서트 'Twilight'. (1/15~17 중 2일차)"
+  },
+  {
+    "id": "junho-2027-01-17",
+    "title": "2027 LEE JUNHO FAN-CON <Twilight>",
+    "artist": "이준호 (LEE JUNHO)",
+    "date": "2027-01-17",
+    "venue": "ticketLINK 라이브 아레나",
+    "city": "서울",
+    "time": "",
+    "price": "VIP석 165,000원 / R석 143,000원 / S석 110,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.ticketlink.co.kr/product/6725",
+    "description": "2PM 이준호의 팬 콘서트 'Twilight'. (1/15~17 중 3일차)"
+  },
+  {
+    "id": "epikhigh-2027-01-22",
+    "title": "2027 EPIK HIGH CONCERT",
+    "artist": "에픽하이 (EPIK HIGH)",
+    "date": "2027-01-22",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "18:00",
+    "price": "R석 165,000원 / S석 154,000원 / A석 132,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "한국 힙합 아티스트 최초 KSPO DOME 단독 콘서트. 타블로·미스라·DJ 투컷 트리오가 데뷔 24년 만에 쓰는 새 역사. 약 15,000명 규모. (1/22~24 중 1일차)"
+  },
+  {
+    "id": "epikhigh-2027-01-23",
+    "title": "2027 EPIK HIGH CONCERT",
+    "artist": "에픽하이 (EPIK HIGH)",
+    "date": "2027-01-23",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "18:00",
+    "price": "R석 165,000원 / S석 154,000원 / A석 132,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "한국 힙합 아티스트 최초 KSPO DOME 단독 콘서트. (1/22~24 중 2일차)"
+  },
+  {
+    "id": "epikhigh-2027-01-24",
+    "title": "2027 EPIK HIGH CONCERT",
+    "artist": "에픽하이 (EPIK HIGH)",
+    "date": "2027-01-24",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "18:00",
+    "price": "R석 165,000원 / S석 154,000원 / A석 132,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "한국 힙합 아티스트 최초 KSPO DOME 단독 콘서트. (1/22~24 중 3일차)"
+  },
+  {
+    "id": "maroon5-2027-01-27",
+    "title": "Maroon 5 Asia 2027 in Seoul",
+    "artist": "마룬5 (Maroon 5)",
+    "date": "2027-01-27",
+    "venue": "KINTEX 제1전시장",
+    "city": "고양",
+    "time": "20:00",
+    "price": "VIP석 242,000원 / R석 198,000원 / S석 165,000원 / A석 132,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://www.livenation.kr",
+    "description": "팝록 밴드 마룬5의 3년 만의 단독 내한공연. 아시아 투어 'Asia 2027'의 일환으로 대만 공연에 이어 한국 상륙. KINTEX 일산 제1전시장 4·5홀에서 오후 8시 개최. 주최: Live Nation Korea."
+  },
+  {
+    "id": "ive-2027-01-29",
+    "title": "IVE WORLD TOUR <SHOW WHAT I AM> ENCORE in SEOUL",
+    "artist": "아이브 (IVE)",
+    "date": "2027-01-29",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "19:30",
+    "price": "VIP석 198,000원 / R석 176,000원 / S석 154,000원 / A석 121,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "아이브 2nd 월드투어 'SHOW WHAT I AM' 앙코르 공연. 오사카·도쿄 돔 등 아시아 투어를 마무리하고 출발지 서울로 돌아온 피날레 무대. KSPO DOME 3일 공연. (1/29~31 중 1일차)"
+  },
+  {
+    "id": "ive-2027-01-30",
+    "title": "IVE WORLD TOUR <SHOW WHAT I AM> ENCORE in SEOUL",
+    "artist": "아이브 (IVE)",
+    "date": "2027-01-30",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "18:00",
+    "price": "VIP석 198,000원 / R석 176,000원 / S석 154,000원 / A석 121,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "아이브 'SHOW WHAT I AM' 앙코르 서울 공연. (1/29~31 중 2일차)"
+  },
+  {
+    "id": "ive-2027-01-31",
+    "title": "IVE WORLD TOUR <SHOW WHAT I AM> ENCORE in SEOUL",
+    "artist": "아이브 (IVE)",
+    "date": "2027-01-31",
+    "venue": "KSPO DOME",
+    "city": "서울",
+    "time": "16:00",
+    "price": "VIP석 198,000원 / R석 176,000원 / S석 154,000원 / A석 121,000원",
+    "posterUrl": "",
+    "ticketUrl": "https://ticket.interpark.com",
+    "description": "아이브 'SHOW WHAT I AM' 앙코르 서울 공연. (1/29~31 중 3일차)"
   }
 ]
