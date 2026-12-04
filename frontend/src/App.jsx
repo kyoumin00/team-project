@@ -284,7 +284,7 @@ export default function App() {
 
         <section className="game-section" ref={gameRef}>
           <div className="list-header">
-            <h2>🍇 티켓팅 연습 게임</h2>
+            <h2>🎫 티켓팅 연습 게임</h2>
             <button
               className="clear-filter"
               onClick={toggleGame}
@@ -294,7 +294,7 @@ export default function App() {
             </button>
           </div>
           <p className="status">
-            포도알 까기 — 예매가 열리면 좌석을 빠르게 눌러 예매해 보세요.
+            랜덤 배정 좌석을 2~4초 안에 클릭! 늦으면 "이미 선택된 좌석"이 돼요.
           </p>
           {gameOpen && (
             <div className="game-frame-wrap">
