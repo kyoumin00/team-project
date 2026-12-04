@@ -850,3 +850,33 @@ body {
     font-size: 0.9rem;
   }
 }
+
+/* ---------- Expand/Collapse ---------- */
+.expand-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.expand-btn {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.expand-btn:hover {
+  background: var(--bg-soft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.expand-btn:active {
+  transform: translateY(0);
+}

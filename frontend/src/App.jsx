@@ -22,6 +22,9 @@ export default function App() {
   const [error, setError] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD"
+  const [listExpanded, setListExpanded] = useState(false); // 목록 펼치기
+  const PREVIEW_COUNT = 3; // 접힌 상태에서 보여줄 개수
+
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -89,9 +92,10 @@ export default function App() {
     };
   }, [activeTab]);
 
-  // 월 이동 시 선택 날짜 초기화
+  // 월 이동 시 선택 날짜 초기화 + 목록 접기
   const goPrev = useCallback(() => {
     setSelectedDate(null);
+    setListExpanded(false);
     setMonth((m) => {
       if (m === 0) {
         setYear((y) => y - 1);
@@ -103,6 +107,7 @@ export default function App() {
 
   const goNext = useCallback(() => {
     setSelectedDate(null);
+    setListExpanded(false);
     setMonth((m) => {
       if (m === 11) {
         setYear((y) => y + 1);
@@ -117,12 +122,13 @@ export default function App() {
     setYear(t.getFullYear());
     setMonth(t.getMonth());
     setSelectedDate(null);
+    setListExpanded(false);
   }, []);
 
   // 캘린더 날짜 클릭 → 해당 날짜로 필터 + 목록으로 스크롤
   const onSelectDate = useCallback((dateStr) => {
     setSelectedDate((prev) => (prev === dateStr ? null : dateStr));
-    // 목록 영역으로 부드럽게 스크롤
+    setListExpanded(true); // 날짜 선택 시 전체 펼침
     requestAnimationFrame(() => {
       listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -323,10 +329,21 @@ export default function App() {
                   )}
 
                   <div className="concert-list">
-                    {visibleConcerts.map((c) => (
+                    {(listExpanded ? visibleConcerts : visibleConcerts.slice(0, PREVIEW_COUNT)).map((c) => (
                       <ConcertCard key={c.id} concert={c} onClick={openConcert} />
                     ))}
                   </div>
+
+                  {!loading && !error && visibleConcerts.length > PREVIEW_COUNT && (
+                    <div className="expand-wrapper">
+                      <button
+                        className="expand-btn"
+                        onClick={() => setListExpanded(!listExpanded)}
+                      >
+                        {listExpanded ? "접기 ↑" : `펼쳐보기 (${visibleConcerts.length - PREVIEW_COUNT}개 더 보기) ↓`}
+                      </button>
+                    </div>
+                  )}
                 </section>
               </>
             )}
