@@ -249,10 +249,10 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     </div>
 
     <div class="stats-row">
+      <div class="stat-box">라운드<b id="roundNum">-</b></div>
       <div class="stat-box">경과시간<b id="elapsedTime">0.00초</b></div>
       <div class="stat-box">남은 좌석<b id="remainSeats">-</b></div>
       <div class="stat-box">놓친 횟수<b id="failCount">0회</b></div>
-      <div class="stat-box">최고 기록<b id="bestRecord">-</b></div>
     </div>
 
     <div class="stage-label">🎤 STAGE</div>
@@ -290,12 +290,23 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   </div>
 </div>
 
-<!-- 성공 모달 -->
+<!-- 라운드 완료 -->
+<div class="overlay" id="roundDoneModal" hidden>
+  <div class="modal-card">
+    <h2 id="roundDoneTitle">🎉 라운드 성공!</h2>
+    <div class="result-time" id="roundTime"></div>
+    <p id="roundInfo"></p>
+    <button class="btn" id="nextRoundBtn">다음 라운드</button>
+  </div>
+</div>
+
+<!-- 최종 결과 -->
 <div class="overlay" id="doneModal" hidden>
   <div class="modal-card">
-    <h2>🎉 예매 성공!</h2>
-    <div class="result-time" id="resultTime"></div>
-    <p id="resultInfo"></p>
+    <h2>🏆 게임 완료!</h2>
+    <p style="margin-bottom:16px;color:var(--sub);font-size:.92rem">3라운드 최종 결과</p>
+    <div id="finalResults" style="margin-bottom:18px"></div>
+    <p id="finalSummary" style="margin-bottom:18px;font-weight:600"></p>
     <button class="btn" id="retryBtn">다시 하기</button>
   </div>
 </div>
@@ -323,6 +334,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   const TIMER_MAX_MS   = 4000; // 각 좌석 타이머 최댓값(ms)
   const STAGGER_MS     = 0;    // 좌석들이 순차적으로 활성화되는 간격(ms) — 0 = 동시에
   const DANGER_MS      = 900;  // 남은 시간이 이 값 이하면 위험 표시
+  const TOTAL_ROUNDS   = 3;    // 총 라운드 수
 
   /* ═══════════════════════════════════════
      DOM
@@ -347,10 +359,13 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   /* ═══════════════════════════════════════
      상태
   ═══════════════════════════════════════ */
-  let phase = 'idle';  // idle | countdown | playing | paying | done | sold
+  let phase = 'idle';  // idle | countdown | playing | paying | roundDone | finalDone | sold
   let countTimer = null, gameLoop = null;
   let countLeft = COUNTDOWN_SEC;
   let gameStart = 0;
+  let roundStart = 0;
+  let currentRound = 0;
+  let roundResults = []; // { round, time, success, fails }
   let fails = 0;
   let mineIndices = [];       // 나에게 배정된 좌석 인덱스 배열
   let seatTimers = {};        // { idx: { deadline, duration, staggerAt, state } }
@@ -449,20 +464,27 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     countdownNum.textContent = countLeft;
     startBtn.disabled = true;
 
+    // 첫 라운드 시작
+    if (currentRound === 0) {
+      currentRound = 1;
+      roundResults = [];
+      gameStart = performance.now();
+    }
+
     countTimer = setInterval(() => {
       countLeft--;
       countdownNum.textContent = Math.max(0, countLeft);
       if (countLeft <= 0) {
         clearInterval(countTimer);
-        startGame();
+        startRound();
       }
     }, 1000);
   }
 
   /* ═══════════════════════════════════════
-     게임 시작
+     라운드 시작
   ═══════════════════════════════════════ */
-  function startGame() {
+  function startRound() {
     phase = 'playing';
     fails = 0;
     clickedCount = 0;
@@ -472,15 +494,16 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     homeScreen.style.display = 'none';
     gameScreen.classList.add('active');
     buildGrid();
-    refreshBest();
+
+    $('roundNum').textContent = `${currentRound} / ${TOTAL_ROUNDS}`;
 
     mineIndices = assignSeats();
     remainSeatsEl.textContent = mineIndices.length + '석';
     failCountEl.textContent = '0회';
 
-    gameStart = performance.now();
+    roundStart = performance.now();
 
-    // 각 좌석을 stagger로 순차 활성화
+    // 모든 좌석 동시 활성화
     mineIndices.forEach((idx, i) => {
       const duration = rand(TIMER_MIN_MS, TIMER_MAX_MS);
       const staggerAt = i * STAGGER_MS;
@@ -525,7 +548,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   function tick() {
     if (phase !== 'playing') return;
     const now = performance.now();
-    const elapsed = now - gameStart;
+    const elapsed = now - roundStart;
     elapsedTimeEl.textContent = fmt(elapsed);
 
     let activeCount = 0;
@@ -678,60 +701,124 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
       return;
     }
 
-    // 최종 성공
+    // 최종 성공 → 라운드 종료!
     info.state = 'clicked';
     const btn = $(`seat-${pendingIdx}`);
     btn.classList.remove('mine', 'danger');
     btn.classList.add('clicked');
     clickedCount++;
-    remainSeatsEl.textContent = (mineIndices.length - clickedCount - fails) + '석';
     payModal.hidden = true;
 
-    pendingIdx = null;
-    phase = 'playing';
-
-    // 나머지 좌석이 아직 있으면 계속 진행
-    const stillActive = mineIndices.some(i => {
-      const s = seatTimers[i]?.state;
-      return s === 'active' || s === 'waiting';
-    });
-
-    if (stillActive) {
-      gameLoop = requestAnimationFrame(tick);
-    } else {
-      endDone(performance.now());
-    }
+    // 라운드 성공 처리
+    endRoundSuccess(performance.now());
   });
 
   /* ═══════════════════════════════════════
-     게임 종료 - 성공
+     라운드 성공
   ═══════════════════════════════════════ */
-  function endDone(now) {
-    phase = 'done';
+  function endRoundSuccess(now) {
+    phase = 'roundDone';
     cancelAnimationFrame(gameLoop);
 
-    const totalMs = now - gameStart;
-    const prev = loadBest();
-    const isRecord = prev == null || totalMs < prev;
-    if (isRecord) saveBest(totalMs);
-    refreshBest();
+    const roundTime = now - roundStart;
+    roundResults.push({
+      round: currentRound,
+      time: roundTime,
+      success: true,
+      fails: fails
+    });
 
-    $('resultTime').textContent = fmt(totalMs);
-    $('resultInfo').textContent =
-      `${mineIndices.length}석 중 ${clickedCount}석 선택 · 놓친 횟수 ${fails}회` +
-      (isRecord ? ' 🏆 최고 기록!' : '');
-    doneModal.hidden = false;
+    if (currentRound < TOTAL_ROUNDS) {
+      $('roundDoneTitle').textContent = `🎉 ${currentRound}라운드 성공!`;
+      $('roundTime').textContent = fmt(roundTime);
+      $('roundInfo').textContent = `${mineIndices.length}석 중 1석 선택 완료 · 놓친 횟수 ${fails}회`;
+      $('roundDoneModal').hidden = false;
+      $('nextRoundBtn').focus();
+    } else {
+      // 마지막 라운드 → 최종 결과
+      showFinalResults();
+    }
   }
 
   /* ═══════════════════════════════════════
-     게임 종료 - 매진
+     라운드 실패 (매진)
   ═══════════════════════════════════════ */
   function endSold() {
     phase = 'sold';
     cancelAnimationFrame(gameLoop);
-    $('soldInfo').textContent = `${mineIndices.length}개 배정 좌석이 모두 사라졌어요. 놓친 횟수: ${fails}회`;
-    soldModal.hidden = false;
+
+    const roundTime = performance.now() - roundStart;
+    roundResults.push({
+      round: currentRound,
+      time: roundTime,
+      success: false,
+      fails: fails
+    });
+
+    if (currentRound < TOTAL_ROUNDS) {
+      $('soldInfo').textContent = `${currentRound}라운드: ${mineIndices.length}개 배정 좌석이 모두 사라졌어요. 놓친 횟수: ${fails}회`;
+      soldModal.hidden = false;
+      $('soldRetryBtn').textContent = '다음 라운드';
+      $('soldRetryBtn').focus();
+    } else {
+      // 마지막 라운드 → 최종 결과
+      showFinalResults();
+    }
   }
+
+  /* ═══════════════════════════════════════
+     최종 결과
+  ═══════════════════════════════════════ */
+  function showFinalResults() {
+    phase = 'finalDone';
+    cancelAnimationFrame(gameLoop);
+
+    let html = '';
+    let successCount = 0;
+    let totalTime = 0;
+    let totalFails = 0;
+
+    roundResults.forEach(r => {
+      const icon = r.success ? '✅' : '❌';
+      const timeText = r.success ? fmt(r.time) : '-';
+      html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem">`;
+      html += `<span>${icon} ${r.round}라운드</span>`;
+      html += `<span>${timeText} (놓침 ${r.fails}회)</span>`;
+      html += `</div>`;
+      if (r.success) {
+        successCount++;
+        totalTime += r.time;
+      }
+      totalFails += r.fails;
+    });
+
+    $('finalResults').innerHTML = html;
+
+    const avgTime = successCount > 0 ? totalTime / successCount : 0;
+    const summary = `성공 ${successCount} / ${TOTAL_ROUNDS}라운드` +
+      (successCount > 0 ? ` · 평균 ${fmt(avgTime)}` : '') +
+      ` · 총 놓친 횟수 ${totalFails}회`;
+    $('finalSummary').textContent = summary;
+
+    // 최고 기록 갱신 (성공 3개일 경우 평균 시간으로)
+    if (successCount === TOTAL_ROUNDS) {
+      const prev = loadBest();
+      if (prev == null || avgTime < prev) {
+        saveBest(avgTime);
+      }
+    }
+
+    doneModal.hidden = false;
+    $('retryBtn').focus();
+  }
+
+  /* ═══════════════════════════════════════
+     게임 종료 - 성공 (삭제됨, endRoundSuccess로 대체)
+  ═══════════════════════════════════════ */
+
+  /* ═══════════════════════════════════════
+     게임 종료 - 매진 (endSold로 개편)
+  ═══════════════════════════════════════ */
 
   /* ═══════════════════════════════════════
      리셋
@@ -745,10 +832,13 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     mineIndices = [];
     seatTimers = {};
     pendingIdx = null;
+    currentRound = 0;
+    roundResults = [];
 
     payModal.hidden = true;
     doneModal.hidden = true;
     soldModal.hidden = true;
+    $('roundDoneModal').hidden = true;
     toast.classList.remove('show');
 
     gameScreen.classList.remove('active');
@@ -756,7 +846,29 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     countdownWrap.style.display = 'none';
     startBtn.disabled = false;
     countdownNum.textContent = COUNTDOWN_SEC;
-    refreshBest();
+  }
+
+  /* ═══════════════════════════════════════
+     다음 라운드
+  ═══════════════════════════════════════ */
+  function nextRound() {
+    $('roundDoneModal').hidden = true;
+    soldModal.hidden = true;
+    currentRound++;
+    countLeft = COUNTDOWN_SEC;
+    countdownWrap.style.display = 'block';
+    countdownNum.textContent = countLeft;
+    gameScreen.classList.remove('active');
+    homeScreen.style.display = 'block';
+    
+    countTimer = setInterval(() => {
+      countLeft--;
+      countdownNum.textContent = Math.max(0, countLeft);
+      if (countLeft <= 0) {
+        clearInterval(countTimer);
+        startRound();
+      }
+    }, 1000);
   }
 
   /* ═══════════════════════════════════════
@@ -764,13 +876,14 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   ═══════════════════════════════════════ */
   startBtn.addEventListener('click', startCountdown);
   giveupBtn.addEventListener('click', () => { cancelAnimationFrame(gameLoop); reset(); });
-  $('retryBtn').addEventListener('click',    () => { doneModal.hidden = true;  reset(); });
-  $('soldRetryBtn').addEventListener('click', () => { soldModal.hidden = true; reset(); });
+  $('nextRoundBtn').addEventListener('click', nextRound);
+  $('soldRetryBtn').addEventListener('click', nextRound);
+  $('retryBtn').addEventListener('click', reset);
 
   /* ═══════════════════════════════════════
      초기화
   ═══════════════════════════════════════ */
-  refreshBest();
+  // refreshBest 삭제됨 (최고기록은 최종결과에서만 표시)
 })();
 </script>
 </body>
