@@ -166,6 +166,7 @@ body {
   opacity: 0; transition: opacity .2s;
   white-space: nowrap;
   z-index: 100;
+  max-width: 90vw; white-space: normal; text-align: center;
 }
 .toast.show { opacity: 1; }
 
@@ -641,10 +642,14 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   /* ═══════════════════════════════════════
      토스트
   ═══════════════════════════════════════ */
-  function showToast() {
+  function showToast(msg) {
     if (toastTimeout) clearTimeout(toastTimeout);
+    toast.textContent = msg || '이미 선택된 좌석입니다';
     toast.classList.add('show');
-    toastTimeout = setTimeout(() => toast.classList.remove('show'), 1800);
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+      toast.textContent = '이미 선택된 좌석입니다';
+    }, 1800);
   }
 
   /* ═══════════════════════════════════════
@@ -750,7 +755,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   }
 
   /* ═══════════════════════════════════════
-     라운드 실패 (매진)
+     라운드 실패 (매진) → 자동으로 다음 라운드
   ═══════════════════════════════════════ */
   function endSold() {
     phase = 'sold';
@@ -765,13 +770,15 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     });
 
     if (currentRound < TOTAL_ROUNDS) {
-      $('soldInfo').textContent = `${currentRound}라운드: ${mineIndices.length}개 배정 좌석이 모두 사라졌어요. 놓친 횟수: ${fails}회`;
-      soldModal.hidden = false;
-      $('soldRetryBtn').textContent = '다음 라운드';
-      $('soldRetryBtn').focus();
+      // 실패 토스트 잠깐 보여주고 자동으로 다음 라운드
+      showToast(`😭 ${currentRound}라운드 실패! 잠시 후 다음 라운드가 시작됩니다`);
+      setTimeout(() => {
+        nextRound();
+      }, 2200);
     } else {
-      // 마지막 라운드 → 최종 결과
-      showFinalResults();
+      // 마지막 라운드 실패 → 잠깐 토스트 후 최종 결과
+      showToast(`😭 ${currentRound}라운드 실패!`);
+      setTimeout(() => showFinalResults(), 1800);
     }
   }
 
