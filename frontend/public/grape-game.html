@@ -350,7 +350,6 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   const elapsedTimeEl = $('elapsedTime');
   const remainSeatsEl = $('remainSeats');
   const failCountEl   = $('failCount');
-  const bestRecordEl  = $('bestRecord');
   const toast         = $('toast');
   const payModal      = $('payModal');
   const doneModal     = $('doneModal');
@@ -391,7 +390,8 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   }
   function refreshBest() {
     const b = loadBest();
-    bestRecordEl.textContent = b == null ? '-' : fmt(b);
+    // 최고기록은 최종결과 화면에서 표시
+    _ = b; // suppress lint
   }
 
   function rowLabel(idx) {
