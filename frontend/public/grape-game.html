@@ -224,7 +224,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   <!-- 홈 화면 -->
   <div class="home-card" id="homeScreen">
     <h1>🎫 티켓팅 연습</h1>
-    <p>카운트다운이 끝나면 내 좌석이 배정됩니다.<br>각 좌석마다 사라지기 전에 빠르게 클릭하세요!</p>
+    <p>카운트다운이 끝나면 내 좌석이 하나씩 나타납니다.<br>나타나는 좌석을 빠르게 클릭하세요! 느리면 사라집니다 🕹️</p>
 
     <div class="poster-box">
       <strong id="concertName">가상 콘서트 ZERO FRONTIER</strong>
@@ -244,7 +244,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   <!-- 게임 화면 -->
   <div class="game-screen" id="gameScreen">
     <div class="top-bar">
-      <h2>🎯 좌석을 빠르게 클릭하세요!</h2>
+      <h2>🕹️ 나타나는 좌석을 빠르게 클릭!</h2>
       <button class="btn secondary" id="giveupBtn" style="width:auto;padding:7px 14px;font-size:.88rem">포기하기</button>
     </div>
 
@@ -330,10 +330,10 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   const GRID_ROWS      = 14;   // 좌석 세로 개수
   const ASSIGN_MIN     = 2;    // 플레이어에게 배정할 최소 좌석 수
   const ASSIGN_MAX     = 4;    // 플레이어에게 배정할 최대 좌석 수
-  const TIMER_MIN_MS   = 1500; // 각 좌석 타이머 최솟값(ms)
+  const TIMER_MIN_MS   = 700;  // 각 좌석 타이머 최솟값(ms)
   const TIMER_MAX_MS   = 1500; // 각 좌석 타이머 최댓값(ms)
-  const STAGGER_MS     = 0;    // 좌석들이 순차적으로 활성화되는 간격(ms) — 0 = 동시에
-  const DANGER_MS      = 900;  // 남은 시간이 이 값 이하면 위험 표시
+  const STAGGER_MS     = 0;    // 사용 안 함 (두더지 모드: 순차 활성화)
+  const DANGER_MS      = 400;  // 남은 시간이 이 값 이하면 위험 표시
   const TOTAL_ROUNDS   = 3;    // 총 라운드 수
 
   /* ═══════════════════════════════════════
@@ -503,20 +503,24 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
 
     roundStart = performance.now();
 
-    // 모든 좌석 동시 활성화
-    mineIndices.forEach((idx, i) => {
-      const duration = rand(TIMER_MIN_MS, TIMER_MAX_MS);
-      const staggerAt = i * STAGGER_MS;
-      seatTimers[idx] = { duration, staggerAt, state: 'waiting' };
-
-      setTimeout(() => {
-        if (phase !== 'playing') return;
-        activateSeat(idx, duration);
-      }, staggerAt);
+    // 두더지 모드: 첫 번째 좌석만 활성화, 이후 순차적으로
+    mineIndices.forEach(idx => {
+      seatTimers[idx] = { duration: 0, state: 'waiting' };
     });
+    activateNextSeat();
 
     // 게임 루프
     gameLoop = requestAnimationFrame(tick);
+  }
+
+  /* 대기 중인 첫 번째 좌석을 활성화 */
+  function activateNextSeat() {
+    if (phase !== 'playing') return;
+    const next = mineIndices.find(idx => seatTimers[idx]?.state === 'waiting');
+    if (next == null) return; // 남은 대기 좌석 없음
+    const duration = rand(TIMER_MIN_MS, TIMER_MAX_MS);
+    seatTimers[next].duration = duration;
+    activateSeat(next, duration);
   }
 
   function activateSeat(idx, duration) {
@@ -572,6 +576,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
           failCountEl.textContent = fails + '회';
           remainSeatsEl.textContent = (mineIndices.length - clickedCount - fails) + '석';
           showToast();
+          activateNextSeat(); // 두더지 모드: 다음 좌석 활성화
         } else if (remaining < DANGER_MS) {
           btn.classList.add('danger');
         }
@@ -580,7 +585,8 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
 
     // 종료 조건: 활성 좌석이 없고, 아직 waiting인 좌석도 없을 때
     const waitingCount = mineIndices.filter(i => seatTimers[i]?.state === 'waiting').length;
-    if (activeCount === 0 && waitingCount === 0) {
+    const payingCount  = mineIndices.filter(i => seatTimers[i]?.state === 'paying').length;
+    if (activeCount === 0 && waitingCount === 0 && payingCount === 0) {
       if (clickedCount === 0) {
         endSold();
         return;
@@ -621,6 +627,8 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     info.state = 'paying';
     pendingIdx = idx;
     phase = 'paying';
+    // 두더지 모드: 결제창 뜨는 동안 다음 좌석 미리 활성화
+    activateNextSeat();
 
     const btn = $(`seat-${idx}`);
     btn.querySelector('.timer-bar').style.transition = 'none'; // 바 멈춤
@@ -655,6 +663,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
       fails++;
       failCountEl.textContent = fails + '회';
       showToast();
+      // 이미 클릭 시점에 activateNextSeat 호출됐으므로 추가 호출 불필요
     } else {
       // 아직 살아있으면 다시 활성화
       info.state = 'active';
