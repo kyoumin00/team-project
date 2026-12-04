@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Calendar from "./components/Calendar.jsx";
 import ConcertCard from "./components/ConcertCard.jsx";
 import ConcertModal from "./components/ConcertModal.jsx";
-import { fetchConcertsByMonth, fetchConcertById, isMockMode } from "./api.js";
+import VenueCard from "./components/VenueCard.jsx";
+import VenueModal from "./components/VenueModal.jsx";
+import { fetchConcertsByMonth, fetchConcertById, fetchVenues, fetchVenueById, isMockMode } from "./api.js";
 
 function pad(n) {
   return String(n).padStart(2, "0");
@@ -12,13 +14,16 @@ export default function App() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth()); // 0-based
+  const [activeTab, setActiveTab] = useState("concerts"); // "concerts" or "venues"
 
   const [concerts, setConcerts] = useState([]);
+  const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD"
   const [modalConcert, setModalConcert] = useState(null);
+  const [modalVenue, setModalVenue] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
 
@@ -41,6 +46,7 @@ export default function App() {
 
   // 월이 바뀔 때마다 해당 월 콘서트 로드
   useEffect(() => {
+    if (activeTab !== "concerts") return;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -57,7 +63,28 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [monthStr]);
+  }, [monthStr, activeTab]);
+
+  // 공연장 탭일 때 목록 로드
+  useEffect(() => {
+    if (activeTab !== "venues") return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    fetchVenues()
+      .then((items) => {
+        if (!cancelled) setVenues(items);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || "불러오기 실패");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab]);
 
   // 월 이동 시 선택 날짜 초기화
   const goPrev = useCallback(() => {
@@ -112,8 +139,23 @@ export default function App() {
     }
   }, []);
 
+  // 공연장 클릭 → 상세 모달
+  const openVenue = useCallback(async (venue) => {
+    setModalVenue(venue);
+    setModalLoading(true);
+    try {
+      const full = await fetchVenueById(venue.id);
+      setModalVenue(full);
+    } catch {
+      // 상세 조회 실패 시 목록 데이터 유지
+    } finally {
+      setModalLoading(false);
+    }
+  }, []);
+
   const closeModal = useCallback(() => {
     setModalConcert(null);
+    setModalVenue(null);
     setModalLoading(false);
   }, []);
 
@@ -150,53 +192,95 @@ export default function App() {
       )}
 
       <main className="content">
-        <section className="calendar-section">
-          <Calendar
-            year={year}
-            month={month}
-            concerts={concerts}
-            selectedDate={selectedDate}
-            onPrev={goPrev}
-            onNext={goNext}
-            onToday={goToday}
-            onSelectDate={onSelectDate}
-          />
+        <section className="tabs-section">
+          <div className="tabs">
+            <button
+              className={`tab ${activeTab === "concerts" ? "active" : ""}`}
+              onClick={() => setActiveTab("concerts")}
+            >
+              🎵 콘서트 일정
+            </button>
+            <button
+              className={`tab ${activeTab === "venues" ? "active" : ""}`}
+              onClick={() => setActiveTab("venues")}
+            >
+              🏟️ 공연장 정보
+            </button>
+          </div>
         </section>
 
-        <section className="list-section" ref={listRef}>
-          <div className="list-header">
-            <h2>
-              {selectedDate
-                ? `${selectedDate} 콘서트`
-                : `${year}년 ${month + 1}월 콘서트`}
-            </h2>
-            {selectedDate && (
-              <button
-                className="clear-filter"
-                onClick={() => setSelectedDate(null)}
-              >
-                전체 보기
-              </button>
-            )}
-          </div>
+        {activeTab === "concerts" && (
+          <>
+            <section className="calendar-section">
+              <Calendar
+                year={year}
+                month={month}
+                concerts={concerts}
+                selectedDate={selectedDate}
+                onPrev={goPrev}
+                onNext={goNext}
+                onToday={goToday}
+                onSelectDate={onSelectDate}
+              />
+            </section>
 
-          {loading && <div className="status">불러오는 중…</div>}
-          {error && <div className="status error">오류: {error}</div>}
+            <section className="list-section" ref={listRef}>
+              <div className="list-header">
+                <h2>
+                  {selectedDate
+                    ? `${selectedDate} 콘서트`
+                    : `${year}년 ${month + 1}월 콘서트`}
+                </h2>
+                {selectedDate && (
+                  <button
+                    className="clear-filter"
+                    onClick={() => setSelectedDate(null)}
+                  >
+                    전체 보기
+                  </button>
+                )}
+              </div>
 
-          {!loading && !error && visibleConcerts.length === 0 && (
-            <div className="status empty">
-              {selectedDate
-                ? "이 날에는 등록된 콘서트가 없어요."
-                : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
+              {loading && <div className="status">불러오는 중…</div>}
+              {error && <div className="status error">오류: {error}</div>}
+
+              {!loading && !error && visibleConcerts.length === 0 && (
+                <div className="status empty">
+                  {selectedDate
+                    ? "이 날에는 등록된 콘서트가 없어요."
+                    : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
+                </div>
+              )}
+
+              <div className="concert-list">
+                {visibleConcerts.map((c) => (
+                  <ConcertCard key={c.id} concert={c} onClick={openConcert} />
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {activeTab === "venues" && (
+          <section className="list-section" ref={listRef}>
+            <div className="list-header">
+              <h2>공연장 정보</h2>
             </div>
-          )}
 
-          <div className="concert-list">
-            {visibleConcerts.map((c) => (
-              <ConcertCard key={c.id} concert={c} onClick={openConcert} />
-            ))}
-          </div>
-        </section>
+            {loading && <div className="status">불러오는 중…</div>}
+            {error && <div className="status error">오류: {error}</div>}
+
+            {!loading && !error && venues.length === 0 && (
+              <div className="status empty">등록된 공연장이 없어요.</div>
+            )}
+
+            <div className="venue-list">
+              {venues.map((v) => (
+                <VenueCard key={v.id} venue={v} onClick={openVenue} />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="game-section" ref={gameRef}>
           <div className="list-header">
@@ -235,6 +319,10 @@ export default function App() {
           loading={modalLoading}
           onClose={closeModal}
         />
+      )}
+
+      {modalVenue && (
+        <VenueModal venue={modalVenue} onClose={closeModal} />
       )}
     </div>
   );

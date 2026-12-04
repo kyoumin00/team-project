@@ -564,3 +564,206 @@ body {
     height: 560px;
   }
 }
+
+/* ---------- Tabs ---------- */
+.tabs-section {
+  margin-bottom: 2rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 0;
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  color: var(--text-dim);
+  padding: 0.7rem 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  border-radius: 0;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- Venue list ---------- */
+.venue-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.venue-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.venue-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.venue-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.venue-card-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.venue-city {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.venue-capacity {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.venue-address {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.venue-description {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Venue modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 15, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 50;
+}
+
+.modal-content {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.75rem;
+  position: relative;
+}
+
+.venue-modal h2 {
+  margin: 0 2rem 0.3rem 0;
+  font-size: 1.5rem;
+}
+
+.venue-modal-city {
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0 0 1.5rem;
+}
+
+.venue-modal-section {
+  margin-bottom: 1.25rem;
+}
+
+.venue-modal-section h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--text-dim);
+}
+
+.venue-modal-section p {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.venue-transportation p {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.venue-transportation strong {
+  color: var(--text-dim);
+}
+
+.venue-facilities {
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+}
+
+.venue-facilities li {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  line-height: 1.5;
+}
+
+.venue-modal-section a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.venue-modal-section a:hover {
+  text-decoration: underline;
+}
+
+.venue-detail {
+  color: var(--text-dim);
+  font-size: 0.9rem !important;
+  margin-top: 0.3rem !important;
+}
+
+@media (max-width: 560px) {
+  .tabs {
+    gap: 0.25rem;
+  }
+  .tab {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+  }
+  .venue-list {
+    grid-template-columns: 1fr;
+  }
+}

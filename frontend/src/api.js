@@ -1,7 +1,7 @@
 // 백엔드 API 클라이언트.
 // VITE_API_BASE_URL 이 설정되어 있으면 실제 AWS API Gateway를 호출하고,
-// 없으면 로컬 목 데이터(sampleConcerts)로 동작한다 → 배포 전에도 화면 확인 가능.
-import { sampleConcerts } from "./sampleData.js";
+// 없으면 로컬 목 데이터(sampleConcerts, sampleVenues)로 동작한다 → 배포 전에도 화면 확인 가능.
+import { sampleConcerts, sampleVenues } from "./sampleData.js";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -43,4 +43,28 @@ export const isMockMode = !BASE;
 
 function delay(ms) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+/** 공연장 목록 */
+export async function fetchVenues() {
+  if (!BASE) {
+    await delay(150);
+    return sampleVenues.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const res = await fetch(`${BASE}/venues`);
+  if (!res.ok) throw new Error(`공연장 목록 조회 실패 (${res.status})`);
+  return await res.json();
+}
+
+/** 공연장 상세 */
+export async function fetchVenueById(id) {
+  if (!BASE) {
+    await delay(100);
+    const item = sampleVenues.find((v) => v.id === id);
+    if (!item) throw new Error("공연장을 찾을 수 없습니다.");
+    return item;
+  }
+  const res = await fetch(`${BASE}/venues/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(`공연장 상세 조회 실패 (${res.status})`);
+  return await res.json();
 }
