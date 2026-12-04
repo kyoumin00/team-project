@@ -326,16 +326,518 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   /* ═══════════════════════════════════════
      설정값
   ═══════════════════════════════════════ */
-  const COUNTDOWN_SEC  = 5;    // 예매 오픈 카운트다운(초)
-  const GRID_COLS      = 20;   // 좌석 가로 개수
-  const GRID_ROWS      = 14;   // 좌석 세로 개수
-  const ASSIGN_MIN     = 2;    // 플레이어에게 배정할 최소 좌석 수
-  const ASSIGN_MAX     = 4;    // 플레이어에게 배정할 최대 좌석 수
-  const TIMER_MIN_MS   = 700;  // 각 좌석 타이머 최솟값(ms)
-  const TIMER_MAX_MS   = 1500; // 각 좌석 타이머 최댓값(ms)
-  const STAGGER_MS     = 0;    // 사용 안 함 (두더지 모드: 순차 활성화)
-  const DANGER_MS      = 400;  // 남은 시간이 이 값 이하면 위험 표시
-  const TOTAL_ROUNDS   = 3;    // 총 라운드 수
+  const COUNTDOWN_SEC  = 5;
+  const GRID_COLS      = 20;
+  const GRID_ROWS      = 14;
+  const ASSIGN_MIN     = 3;    // 라운드당 최소 좌석 수 (두더지 모드엔 3개 이상)
+  const ASSIGN_MAX     = 5;
+  const TIMER_MIN_MS   = 700;
+  const TIMER_MAX_MS   = 1500;
+  const DANGER_MS      = 400;
+  const TOTAL_ROUNDS   = 3;
+
+  /* ═══════════════════════════════════════
+     DOM
+  ═══════════════════════════════════════ */
+  const $ = id => document.getElementById(id);
+  const homeScreen    = $('homeScreen');
+  const gameScreen    = $('gameScreen');
+  const startBtn      = $('startBtn');
+  const giveupBtn     = $('giveupBtn');
+  const countdownWrap = $('countdownWrap');
+  const countdownNum  = $('countdownNum');
+  const seatGrid      = $('seatGrid');
+  const elapsedTimeEl = $('elapsedTime');
+  const remainSeatsEl = $('remainSeats');
+  const failCountEl   = $('failCount');
+  const toast         = $('toast');
+  const payModal      = $('payModal');
+  const doneModal     = $('doneModal');
+  const soldModal     = $('soldModal');
+
+  /* ═══════════════════════════════════════
+     상태
+  ═══════════════════════════════════════ */
+  // phase: idle | countdown | playing | paying | roundDone | sold | finalDone
+  let phase = 'idle';
+  let countTimer = null, gameLoop = null;
+  let countLeft = COUNTDOWN_SEC;
+  let roundStart = 0;
+  let currentRound = 0;
+  let roundResults = [];
+  let fails = 0;
+  let clickedCount = 0;
+  let mineIndices = [];
+  let seatTimers = {};   // idx → { duration, state, activatedAt, deadline }
+  let pendingIdx = null;
+  let toastTimeout = null;
+
+  const TOTAL = GRID_COLS * GRID_ROWS;
+
+  /* ═══════════════════════════════════════
+     유틸
+  ═══════════════════════════════════════ */
+  const rand    = (a, b) => a + Math.random() * (b - a);
+  const randInt = (a, b) => Math.floor(rand(a, b + 1));
+  const fmt     = ms => (ms / 1000).toFixed(2) + '초';
+
+  function loadBest() {
+    try { const v = parseFloat(localStorage.getItem('ticketBest')); return isNaN(v) ? null : v; }
+    catch { return null; }
+  }
+  function saveBest(ms) {
+    try { localStorage.setItem('ticketBest', String(ms)); } catch {}
+  }
+  function rowLabel(idx) {
+    return `${Math.floor(idx / GRID_COLS) + 1}열 ${idx % GRID_COLS + 1}번`;
+  }
+  function zoneLabel(idx) {
+    const col = idx % GRID_COLS;
+    if (col < GRID_COLS / 3)       return 'A구역';
+    if (col < (GRID_COLS * 2) / 3) return 'B구역';
+    return 'C구역';
+  }
+
+  /* ═══════════════════════════════════════
+     그리드 초기화
+  ═══════════════════════════════════════ */
+  function buildGrid() {
+    seatGrid.innerHTML = '';
+    seatGrid.style.gridTemplateColumns = `repeat(${GRID_COLS}, minmax(0, 1fr))`;
+    for (let i = 0; i < TOTAL; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seat-btn';
+      btn.id = `seat-${i}`;
+      btn.setAttribute('aria-label', rowLabel(i));
+      btn.setAttribute('disabled', '');
+
+      const body = document.createElement('div'); body.className = 'seat-body';
+      const bar  = document.createElement('div'); bar.className  = 'timer-bar';
+      bar.style.transform = 'scaleX(1)';
+      const lbl  = document.createElement('div'); lbl.className  = 'seat-label';
+      lbl.textContent = rowLabel(i);
+
+      btn.appendChild(body); btn.appendChild(bar); btn.appendChild(lbl);
+      btn.addEventListener('click', () => onSeatClick(i));
+      seatGrid.appendChild(btn);
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     좌석 배정
+  ═══════════════════════════════════════ */
+  function assignSeats() {
+    const count = randInt(ASSIGN_MIN, ASSIGN_MAX);
+    const pool = Array.from({ length: TOTAL }, (_, i) => i);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, count);
+  }
+
+  /* ═══════════════════════════════════════
+     카운트다운
+  ═══════════════════════════════════════ */
+  function startCountdown() {
+    phase = 'countdown';
+    countLeft = COUNTDOWN_SEC;
+    countdownWrap.style.display = 'block';
+    countdownNum.textContent = countLeft;
+    startBtn.disabled = true;
+
+    if (currentRound === 0) {
+      currentRound = 1;
+      roundResults = [];
+    }
+
+    clearInterval(countTimer);
+    countTimer = setInterval(() => {
+      countLeft--;
+      countdownNum.textContent = Math.max(0, countLeft);
+      if (countLeft <= 0) {
+        clearInterval(countTimer);
+        startRound();
+      }
+    }, 1000);
+  }
+
+  /* ═══════════════════════════════════════
+     라운드 시작
+  ═══════════════════════════════════════ */
+  function startRound() {
+    phase = 'playing';
+    fails = 0;
+    clickedCount = 0;
+    pendingIdx = null;
+    seatTimers = {};
+
+    homeScreen.style.display = 'none';
+    gameScreen.classList.add('active');
+    buildGrid();
+
+    $('roundNum').textContent = `${currentRound} / ${TOTAL_ROUNDS}`;
+    mineIndices = assignSeats();
+    remainSeatsEl.textContent = mineIndices.length + '석';
+    failCountEl.textContent = '0회';
+
+    roundStart = performance.now();
+
+    // 모든 좌석을 waiting으로 등록 후 첫 번째만 활성화
+    mineIndices.forEach(idx => {
+      seatTimers[idx] = { duration: 0, state: 'waiting', activatedAt: 0, deadline: 0 };
+    });
+    activateNextSeat();
+
+    cancelAnimationFrame(gameLoop);
+    gameLoop = requestAnimationFrame(tick);
+  }
+
+  /* ═══════════════════════════════════════
+     두더지 모드: 다음 대기 좌석 활성화
+     phase 체크 없이 호출 가능 — 내부에서 playing/paying 모두 허용
+  ═══════════════════════════════════════ */
+  function activateNextSeat() {
+    // playing 또는 paying 중에도 다음 좌석을 미리 활성화할 수 있도록 허용
+    if (phase !== 'playing' && phase !== 'paying') return;
+    const next = mineIndices.find(idx => seatTimers[idx]?.state === 'waiting');
+    if (next == null) return;
+    const duration = rand(TIMER_MIN_MS, TIMER_MAX_MS);
+    seatTimers[next].duration = duration;
+    activateSeat(next, duration);
+  }
+
+  function activateSeat(idx, duration) {
+    const btn = $(`seat-${idx}`);
+    if (!btn) return;
+    btn.classList.add('mine');
+    btn.removeAttribute('disabled');
+
+    const bar = btn.querySelector('.timer-bar');
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(1)';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        bar.style.transition = `transform ${duration}ms linear`;
+        bar.style.transform = 'scaleX(0)';
+      });
+    });
+
+    seatTimers[idx].state = 'active';
+    seatTimers[idx].activatedAt = performance.now();
+    seatTimers[idx].deadline = performance.now() + duration;
+  }
+
+  /* ═══════════════════════════════════════
+     게임 루프
+  ═══════════════════════════════════════ */
+  function tick() {
+    if (phase !== 'playing') return;
+    const now = performance.now();
+    elapsedTimeEl.textContent = fmt(now - roundStart);
+
+    let activeCount = 0;
+    let needNext = false;  // 이번 tick에서 타임오버가 발생했는지
+
+    for (const idx of mineIndices) {
+      const info = seatTimers[idx];
+      if (!info || info.state === 'waiting' || info.state === 'clicked' || info.state === 'taken') continue;
+      if (info.state === 'active') {
+        activeCount++;
+        const remaining = info.deadline - now;
+        const btn = $(`seat-${idx}`);
+        if (!btn) continue;
+
+        if (remaining <= 0) {
+          // 타임오버
+          info.state = 'taken';
+          btn.classList.remove('mine', 'danger');
+          btn.classList.add('taken');
+          btn.setAttribute('disabled', '');
+          fails++;
+          failCountEl.textContent = fails + '회';
+          remainSeatsEl.textContent = Math.max(0, mineIndices.length - clickedCount - fails) + '석';
+          showToast('시간 초과!');
+          activeCount--;
+          needNext = true;
+        } else if (remaining < DANGER_MS) {
+          btn.classList.add('danger');
+        }
+      }
+    }
+
+    // 타임오버 발생 시 다음 좌석 활성화
+    if (needNext) activateNextSeat();
+
+    // 종료 조건 재계산
+    const waitingCount = mineIndices.filter(i => seatTimers[i]?.state === 'waiting').length;
+    const payingCount  = mineIndices.filter(i => seatTimers[i]?.state === 'paying').length;
+    // activeCount가 needNext 반영 후 0이고, waiting·paying도 없으면 종료
+    const liveActive = mineIndices.filter(i => seatTimers[i]?.state === 'active').length;
+    if (liveActive === 0 && waitingCount === 0 && payingCount === 0) {
+      if (clickedCount > 0) {
+        // 성공했는데 아직 playing이면 (결제 없이 클릭 성공한 경우 — 현재 로직상 없지만 방어)
+        endRoundSuccess(now);
+      } else {
+        endSold();
+      }
+      return;
+    }
+
+    gameLoop = requestAnimationFrame(tick);
+  }
+
+  /* ═══════════════════════════════════════
+     좌석 클릭
+  ═══════════════════════════════════════ */
+  function onSeatClick(idx) {
+    if (phase !== 'playing') return;
+    const info = seatTimers[idx];
+    if (!info || info.state !== 'active') return;
+
+    const now = performance.now();
+    if (now >= info.deadline) {
+      // 클릭했지만 이미 expired
+      info.state = 'taken';
+      const btn = $(`seat-${idx}`);
+      btn.classList.remove('mine', 'danger');
+      btn.classList.add('taken');
+      btn.setAttribute('disabled', '');
+      fails++;
+      failCountEl.textContent = fails + '회';
+      remainSeatsEl.textContent = Math.max(0, mineIndices.length - clickedCount - fails) + '석';
+      showToast('시간 초과!');
+      activateNextSeat();
+      return;
+    }
+
+    // 성공: 결제 모달 열기
+    info.state = 'paying';
+    pendingIdx = idx;
+    phase = 'paying';
+
+    // 결제창 여는 동안 다음 좌석 미리 활성화
+    activateNextSeat();
+
+    const btn = $(`seat-${idx}`);
+    btn.querySelector('.timer-bar').style.transition = 'none';
+    btn.setAttribute('disabled', '');
+    $('paySeatLabel').textContent = `${zoneLabel(idx)} ${rowLabel(idx)}`;
+    payModal.hidden = false;
+  }
+
+  /* ═══════════════════════════════════════
+     토스트
+  ═══════════════════════════════════════ */
+  function showToast(msg) {
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toast.textContent = msg || '이미 선택된 좌석입니다';
+    toast.classList.add('show');
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 1600);
+  }
+
+  /* ═══════════════════════════════════════
+     결제 취소
+  ═══════════════════════════════════════ */
+  $('payCancelBtn').addEventListener('click', () => {
+    if (phase !== 'paying' || pendingIdx == null) return;
+    const info = seatTimers[pendingIdx];
+    const btn  = $(`seat-${pendingIdx}`);
+
+    if (performance.now() >= info.deadline) {
+      // 취소하는 사이에 expired
+      info.state = 'taken';
+      btn.classList.remove('mine', 'danger');
+      btn.classList.add('taken');
+      fails++;
+      failCountEl.textContent = fails + '회';
+      showToast('시간 초과!');
+      // activateNextSeat는 클릭 시점에 이미 호출됨
+    } else {
+      // 아직 살아있으면 타이머 복원
+      info.state = 'active';
+      btn.removeAttribute('disabled');
+      const remaining = info.deadline - performance.now();
+      const bar = btn.querySelector('.timer-bar');
+      bar.style.transition = 'none';
+      bar.style.transform = `scaleX(${remaining / info.duration})`;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          bar.style.transition = `transform ${remaining}ms linear`;
+          bar.style.transform = 'scaleX(0)';
+        });
+      });
+    }
+
+    pendingIdx = null;
+    phase = 'playing';
+    payModal.hidden = true;
+    gameLoop = requestAnimationFrame(tick);
+  });
+
+  /* ═══════════════════════════════════════
+     결제 확인
+  ═══════════════════════════════════════ */
+  $('payConfirmBtn').addEventListener('click', () => {
+    if (phase !== 'paying' || pendingIdx == null) return;
+    const info = seatTimers[pendingIdx];
+
+    if (performance.now() >= info.deadline) {
+      // 결제창 열어있는 사이에 expired
+      info.state = 'taken';
+      const btn = $(`seat-${pendingIdx}`);
+      btn.classList.remove('mine', 'danger');
+      btn.classList.add('taken');
+      fails++;
+      failCountEl.textContent = fails + '회';
+      showToast('시간 초과!');
+      pendingIdx = null;
+      phase = 'playing';
+      payModal.hidden = true;
+      gameLoop = requestAnimationFrame(tick);
+      return;
+    }
+
+    // 성공
+    info.state = 'clicked';
+    const btn = $(`seat-${pendingIdx}`);
+    btn.classList.remove('mine', 'danger');
+    btn.classList.add('clicked');
+    clickedCount++;
+    payModal.hidden = true;
+    endRoundSuccess(performance.now());
+  });
+
+  /* ═══════════════════════════════════════
+     라운드 성공
+  ═══════════════════════════════════════ */
+  function endRoundSuccess(now) {
+    phase = 'roundDone';
+    cancelAnimationFrame(gameLoop);
+
+    const roundTime = now - roundStart;
+    roundResults.push({ round: currentRound, time: roundTime, success: true, fails });
+
+    if (currentRound < TOTAL_ROUNDS) {
+      $('roundDoneTitle').textContent = `🎉 ${currentRound}라운드 성공!`;
+      $('roundTime').textContent = fmt(roundTime);
+      $('roundInfo').textContent = `${mineIndices.length}석 중 1석 선택 완료 · 놓친 횟수 ${fails}회`;
+      $('roundDoneModal').hidden = false;
+      $('nextRoundBtn').focus();
+    } else {
+      showFinalResults();
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     라운드 실패 → 자동으로 다음 라운드 (또는 최종 결과)
+  ═══════════════════════════════════════ */
+  function endSold() {
+    phase = 'sold';
+    cancelAnimationFrame(gameLoop);
+    roundResults.push({ round: currentRound, time: performance.now() - roundStart, success: false, fails });
+
+    if (currentRound < TOTAL_ROUNDS) {
+      showToast(`😭 ${currentRound}라운드 실패! 잠시 후 다음 라운드가 시작됩니다`);
+      setTimeout(() => nextRound(), 2200);
+    } else {
+      showToast(`😭 ${currentRound}라운드 실패!`);
+      setTimeout(() => showFinalResults(), 1800);
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     최종 결과
+  ═══════════════════════════════════════ */
+  function showFinalResults() {
+    phase = 'finalDone';
+    cancelAnimationFrame(gameLoop);
+
+    let html = '', successCount = 0, totalTime = 0, totalFails = 0;
+    roundResults.forEach(r => {
+      html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem">`;
+      html += `<span>${r.success ? '✅' : '❌'} ${r.round}라운드</span>`;
+      html += `<span>${r.success ? fmt(r.time) : '-'} (놓침 ${r.fails}회)</span>`;
+      html += `</div>`;
+      if (r.success) { successCount++; totalTime += r.time; }
+      totalFails += r.fails;
+    });
+    $('finalResults').innerHTML = html;
+
+    const avgTime = successCount > 0 ? totalTime / successCount : 0;
+    $('finalSummary').textContent = `성공 ${successCount} / ${TOTAL_ROUNDS}라운드` +
+      (successCount > 0 ? ` · 평균 ${fmt(avgTime)}` : '') +
+      ` · 총 놓친 횟수 ${totalFails}회`;
+
+    if (successCount === TOTAL_ROUNDS) {
+      const prev = loadBest();
+      if (prev == null || avgTime < prev) saveBest(avgTime);
+    }
+
+    doneModal.hidden = false;
+    $('retryBtn').focus();
+  }
+
+  /* ═══════════════════════════════════════
+     리셋
+  ═══════════════════════════════════════ */
+  function reset() {
+    phase = 'idle';
+    clearInterval(countTimer);
+    cancelAnimationFrame(gameLoop);
+    if (toastTimeout) clearTimeout(toastTimeout);
+    fails = 0; clickedCount = 0;
+    mineIndices = []; seatTimers = {};
+    pendingIdx = null; currentRound = 0; roundResults = [];
+
+    payModal.hidden = true; doneModal.hidden = true;
+    soldModal.hidden = true; $('roundDoneModal').hidden = true;
+    toast.classList.remove('show');
+
+    gameScreen.classList.remove('active');
+    homeScreen.style.display = 'block';
+    countdownWrap.style.display = 'none';
+    startBtn.disabled = false;
+    countdownNum.textContent = COUNTDOWN_SEC;
+  }
+
+  /* ═══════════════════════════════════════
+     다음 라운드
+  ═══════════════════════════════════════ */
+  function nextRound() {
+    $('roundDoneModal').hidden = true;
+    soldModal.hidden = true;
+    currentRound++;
+    countLeft = COUNTDOWN_SEC;
+    countdownWrap.style.display = 'block';
+    countdownNum.textContent = countLeft;
+    gameScreen.classList.remove('active');
+    homeScreen.style.display = 'block';
+
+    clearInterval(countTimer);
+    countTimer = setInterval(() => {
+      countLeft--;
+      countdownNum.textContent = Math.max(0, countLeft);
+      if (countLeft <= 0) {
+        clearInterval(countTimer);
+        startRound();
+      }
+    }, 1000);
+  }
+
+  /* ═══════════════════════════════════════
+     이벤트 연결
+  ═══════════════════════════════════════ */
+  startBtn.addEventListener('click', startCountdown);
+  giveupBtn.addEventListener('click', () => { cancelAnimationFrame(gameLoop); reset(); });
+  $('nextRoundBtn').addEventListener('click', nextRound);
+  $('soldRetryBtn').addEventListener('click', nextRound);
+  $('retryBtn').addEventListener('click', reset);
+})();
+</script>
 
   /* ═══════════════════════════════════════
      DOM
