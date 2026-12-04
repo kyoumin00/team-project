@@ -4,7 +4,7 @@ import ConcertCard from "./components/ConcertCard.jsx";
 import ConcertModal from "./components/ConcertModal.jsx";
 import VenueCard from "./components/VenueCard.jsx";
 import VenueModal from "./components/VenueModal.jsx";
-import { fetchConcertsByMonth, fetchConcertById, fetchVenues, fetchVenueById, isMockMode } from "./api.js";
+import { fetchConcertsByMonth, fetchConcertById, fetchVenues, fetchVenueById, searchConcerts, isMockMode } from "./api.js";
 
 function pad(n) {
   return String(n).padStart(2, "0");
@@ -22,6 +22,9 @@ export default function App() {
   const [error, setError] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD"
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
   const [modalConcert, setModalConcert] = useState(null);
   const [modalVenue, setModalVenue] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
@@ -159,11 +162,38 @@ export default function App() {
     setModalLoading(false);
   }, []);
 
+  // 검색
+  const handleSearch = useCallback(async (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    setSearching(true);
+    setError(null);
+    try {
+      const results = await searchConcerts(q);
+      setSearchResults(results);
+    } catch (err) {
+      setError(err.message || "검색 실패");
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  }, [searchQuery]);
+
+  const clearSearch = useCallback(() => {
+    setSearchQuery("");
+    setSearchResults([]);
+  }, []);
+
   // 선택 날짜에 따라 목록 필터
   const visibleConcerts = useMemo(() => {
+    if (searchQuery.trim()) return searchResults; // 검색 중일 때는 검색 결과 표시
     if (!selectedDate) return concerts;
     return concerts.filter((c) => c.date === selectedDate);
-  }, [concerts, selectedDate]);
+  }, [concerts, selectedDate, searchQuery, searchResults]);
 
   return (
     <div className="app">
@@ -211,53 +241,95 @@ export default function App() {
 
         {activeTab === "concerts" && (
           <>
-            <section className="calendar-section">
-              <Calendar
-                year={year}
-                month={month}
-                concerts={concerts}
-                selectedDate={selectedDate}
-                onPrev={goPrev}
-                onNext={goNext}
-                onToday={goToday}
-                onSelectDate={onSelectDate}
-              />
-            </section>
-
-            <section className="list-section" ref={listRef}>
-              <div className="list-header">
-                <h2>
-                  {selectedDate
-                    ? `${selectedDate} 콘서트`
-                    : `${year}년 ${month + 1}월 콘서트`}
-                </h2>
-                {selectedDate && (
-                  <button
-                    className="clear-filter"
-                    onClick={() => setSelectedDate(null)}
-                  >
-                    전체 보기
-                  </button>
+            {/* 검색창 */}
+            <form className="search-form" onSubmit={handleSearch}>
+              <div className="search-box">
+                <input
+                  type="search"
+                  className="search-input"
+                  placeholder="아티스트, 공연명, 공연장 검색…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button type="button" className="search-clear" onClick={clearSearch} aria-label="검색 초기화">✕</button>
                 )}
+                <button type="submit" className="search-btn">🔍</button>
               </div>
+            </form>
 
-              {loading && <div className="status">불러오는 중…</div>}
-              {error && <div className="status error">오류: {error}</div>}
-
-              {!loading && !error && visibleConcerts.length === 0 && (
-                <div className="status empty">
-                  {selectedDate
-                    ? "이 날에는 등록된 콘서트가 없어요."
-                    : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
+            {/* 검색 결과 */}
+            {searchQuery.trim() ? (
+              <section className="list-section" ref={listRef}>
+                <div className="list-header">
+                  <h2>
+                    {searching
+                      ? "검색 중…"
+                      : `"${searchQuery.trim()}" 검색 결과 (${searchResults.length}건)`}
+                  </h2>
+                  <button className="clear-filter" onClick={clearSearch}>검색 취소</button>
                 </div>
-              )}
+                {searching && <div className="status">검색 중…</div>}
+                {!searching && searchResults.length === 0 && (
+                  <div className="status empty">검색 결과가 없어요.</div>
+                )}
+                <div className="concert-list">
+                  {searchResults.map((c) => (
+                    <ConcertCard key={c.id} concert={c} onClick={openConcert} />
+                  ))}
+                </div>
+              </section>
+            ) : (
+              <>
+                <section className="calendar-section">
+                  <Calendar
+                    year={year}
+                    month={month}
+                    concerts={concerts}
+                    selectedDate={selectedDate}
+                    onPrev={goPrev}
+                    onNext={goNext}
+                    onToday={goToday}
+                    onSelectDate={onSelectDate}
+                  />
+                </section>
 
-              <div className="concert-list">
-                {visibleConcerts.map((c) => (
-                  <ConcertCard key={c.id} concert={c} onClick={openConcert} />
-                ))}
-              </div>
-            </section>
+                <section className="list-section" ref={listRef}>
+                  <div className="list-header">
+                    <h2>
+                      {selectedDate
+                        ? `${selectedDate} 콘서트`
+                        : `${year}년 ${month + 1}월 콘서트`}
+                    </h2>
+                    {selectedDate && (
+                      <button
+                        className="clear-filter"
+                        onClick={() => setSelectedDate(null)}
+                      >
+                        전체 보기
+                      </button>
+                    )}
+                  </div>
+
+                  {loading && <div className="status">불러오는 중…</div>}
+                  {error && <div className="status error">오류: {error}</div>}
+
+                  {!loading && !error && visibleConcerts.length === 0 && (
+                    <div className="status empty">
+                      {selectedDate
+                        ? "이 날에는 등록된 콘서트가 없어요."
+                        : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
+                    </div>
+                  )}
+
+                  <div className="concert-list">
+                    {visibleConcerts.map((c) => (
+                      <ConcertCard key={c.id} concert={c} onClick={openConcert} />
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
           </>
         )}
 

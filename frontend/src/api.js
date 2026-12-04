@@ -45,6 +45,59 @@ function delay(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** 검색용 전체 콘서트 (모든 월) */
+export async function searchConcerts(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  if (!BASE) {
+    await delay(100);
+    return sampleConcerts.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.artist.toLowerCase().includes(q) ||
+        c.venue.toLowerCase().includes(q) ||
+        c.city.toLowerCase().includes(q) ||
+        c.date.includes(q)
+    ).sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // AWS: 등록된 월 목록을 하드코딩 대신 현재±3개월 범위로 조회
+  const months = [];
+  const now = new Date();
+  for (let offset = -1; offset <= 4; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+
+  const all = await Promise.all(
+    months.map((m) =>
+      fetch(`${BASE}/concerts?month=${encodeURIComponent(m)}`)
+        .then((r) => r.ok ? r.json() : { items: [] })
+        .then((d) => d.items ?? [])
+        .catch(() => [])
+    )
+  );
+
+  const flat = all.flat();
+  // 중복 제거
+  const seen = new Set();
+  const unique = flat.filter((c) => {
+    if (seen.has(c.id)) return false;
+    seen.add(c.id);
+    return true;
+  });
+
+  return unique.filter(
+    (c) =>
+      (c.title ?? "").toLowerCase().includes(q) ||
+      (c.artist ?? "").toLowerCase().includes(q) ||
+      (c.venue ?? "").toLowerCase().includes(q) ||
+      (c.city ?? "").toLowerCase().includes(q) ||
+      (c.date ?? "").includes(q)
+  ).sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** 공연장 목록 */
 export async function fetchVenues() {
   if (!BASE) {
