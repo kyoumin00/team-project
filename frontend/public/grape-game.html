@@ -317,11 +317,11 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   const COUNTDOWN_SEC  = 5;    // 예매 오픈 카운트다운(초)
   const GRID_COLS      = 20;   // 좌석 가로 개수
   const GRID_ROWS      = 14;   // 좌석 세로 개수
-  const ASSIGN_MIN     = 4;    // 플레이어에게 배정할 최소 좌석 수
-  const ASSIGN_MAX     = 8;    // 플레이어에게 배정할 최대 좌석 수
+  const ASSIGN_MIN     = 2;    // 플레이어에게 배정할 최소 좌석 수
+  const ASSIGN_MAX     = 4;    // 플레이어에게 배정할 최대 좌석 수
   const TIMER_MIN_MS   = 2000; // 각 좌석 타이머 최솟값(ms)
   const TIMER_MAX_MS   = 4000; // 각 좌석 타이머 최댓값(ms)
-  const STAGGER_MS     = 600;  // 좌석들이 순차적으로 활성화되는 간격(ms)
+  const STAGGER_MS     = 0;    // 좌석들이 순차적으로 활성화되는 간격(ms) — 0 = 동시에
   const DANGER_MS      = 900;  // 남은 시간이 이 값 이하면 위험 표시
 
   /* ═══════════════════════════════════════
