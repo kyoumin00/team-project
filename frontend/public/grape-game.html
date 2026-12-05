@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>티켓팅 연습 게임</title>
+<title>?곗폆???곗뒿 寃뚯엫</title>
 <style>
 :root {
   --bg: #f4f2f8;
@@ -25,7 +25,7 @@ body {
 }
 .wrap { max-width: 760px; margin: 0 auto; }
 
-/* ── 홈 화면 ── */
+/* ?? ???붾㈃ ?? */
 .home-card {
   background: var(--panel); border: 1px solid var(--line);
   border-radius: 16px; padding: 28px 22px; text-align: center;
@@ -45,7 +45,7 @@ body {
 .poster-box strong { display: block; font-size: 1.1rem; }
 .poster-box span   { color: var(--sub); font-size: .88rem; }
 
-/* ── 버튼 ── */
+/* ?? 踰꾪듉 ?? */
 .btn {
   display: inline-block; width: 100%; border: 0; border-radius: 10px;
   background: var(--grape); color: #fff;
@@ -59,7 +59,7 @@ body {
 }
 .btn.secondary:hover { background: #f0eaff; }
 
-/* ── 게임 화면 ── */
+/* ?? 寃뚯엫 ?붾㈃ ?? */
 .game-screen { display: none; }
 .game-screen.active { display: block; }
 
@@ -79,7 +79,7 @@ body {
 }
 .stat-box b { display: block; font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-/* ── 좌석 그리드 ── */
+/* ?? 醫뚯꽍 洹몃━???? */
 .stage-label {
   text-align: center; background: var(--ink); color: #fff;
   border-radius: 6px 6px 20px 20px; padding: 7px; font-size: .82rem;
@@ -103,7 +103,7 @@ body {
   cursor: default;
   outline: none;
 }
-/* 기본 좌석 (일반석) */
+/* 湲곕낯 醫뚯꽍 (?쇰컲?? */
 .seat-btn .seat-body {
   position: absolute;
   inset: 10%;
@@ -111,7 +111,7 @@ body {
   background: #ddd8ea;
   transition: background .2s, transform .1s;
 }
-/* 나에게 배정된 자리 */
+/* ?섏뿉寃?諛곗젙???먮━ */
 .seat-btn.mine .seat-body {
   background: var(--grape);
   cursor: pointer;
@@ -121,7 +121,7 @@ body {
   background: var(--grape-h);
   transform: scale(1.12);
 }
-/* 타이머 바 */
+/* ??대㉧ 諛?*/
 .seat-btn.mine .timer-bar {
   position: absolute;
   bottom: 6%;
@@ -132,14 +132,14 @@ body {
   transform-origin: left;
   transition: transform linear; /* duration set via JS */
 }
-/* 위험 (1초 미만) */
+/* ?꾪뿕 (1珥?誘몃쭔) */
 .seat-btn.mine.danger .seat-body { background: #c0392b; }
 .seat-btn.mine.danger .timer-bar { background: #ff9b9b; }
-/* 타임오버 (이미 선택됨) */
+/* ??꾩삤踰?(?대? ?좏깮?? */
 .seat-btn.taken .seat-body { background: #c5bedd; cursor: not-allowed; }
-/* 내가 성공적으로 클릭 */
+/* ?닿? ?깃났?곸쑝濡??대┃ */
 .seat-btn.clicked .seat-body { background: var(--ok); cursor: not-allowed; }
-/* 좌석 번호 텍스트 */
+/* 醫뚯꽍 踰덊샇 ?띿뒪??*/
 .seat-btn .seat-label {
   position: absolute;
   inset: 0;
@@ -155,7 +155,7 @@ body {
   to   { transform: scale(1);  opacity: 1; }
 }
 
-/* ── 토스트 (이미 선택된 좌석) ── */
+/* ?? ?좎뒪??(?대? ?좏깮??醫뚯꽍) ?? */
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(0);
   background: var(--danger); color: #fff;
@@ -170,7 +170,7 @@ body {
 }
 .toast.show { opacity: 1; }
 
-/* ── 결제 모달 ── */
+/* ?? 寃곗젣 紐⑤떖 ?? */
 .overlay {
   position: fixed; inset: 0;
   background: rgba(10,8,20,.55);
@@ -202,7 +202,7 @@ dl div {
 dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
 .result-time { font-size: 2.4rem; font-weight: 800; color: var(--ok); font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
 
-/* ── 범례 ── */
+/* ?? 踰붾? ?? */
 .legend {
   display: flex; flex-wrap: wrap; gap: 10px 18px;
   margin-top: 12px; font-size: .78rem; color: var(--sub);
@@ -212,7 +212,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   border-radius: 3px; vertical-align: -1px; margin-right: 5px;
 }
 
-/* ── 반응형 ── */
+/* ?? 諛섏쓳???? */
 @media (max-width: 540px) {
   .stats-row { grid-template-columns: repeat(2, 1fr); }
   .modal-card { padding: 20px 16px; }
@@ -222,123 +222,123 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
 <body>
 <main class="wrap">
 
-  <!-- 홈 화면 -->
+  <!-- ???붾㈃ -->
   <div class="home-card" id="homeScreen">
-    <h1>🎫 티켓팅 연습</h1>
-    <p>카운트다운이 끝나면 내 좌석이 하나씩 나타납니다.<br>나타나는 좌석을 빠르게 클릭하세요! 느리면 사라집니다 🕹️</p>
+    <h1>?렖 ?곗폆???곗뒿</h1>
+    <p>移댁슫?몃떎?댁씠 ?앸굹硫???醫뚯꽍???섎굹???섑??⑸땲??<br>?섑??섎뒗 醫뚯꽍??鍮좊Ⅴ寃??대┃?섏꽭?? ?먮━硫??щ씪吏묐땲???빘截?/p>
 
     <div class="poster-box">
-      <strong id="concertName">가상 콘서트 ZERO FRONTIER</strong>
-      <span id="concertInfo">2026-11-27 · 인스파이어 아레나</span>
+      <strong id="concertName">媛??肄섏꽌??ZERO FRONTIER</strong>
+      <span id="concertInfo">2026-11-27 쨌 ?몄뒪?뚯씠???꾨젅??/span>
     </div>
 
     <div class="countdown-wrap" id="countdownWrap" style="display:none">
       <div class="countdown-num" id="countdownNum">5</div>
-      <div class="countdown-label">초 뒤에 예매가 열려요</div>
+      <div class="countdown-label">珥??ㅼ뿉 ?덈ℓ媛 ?대젮??/div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
-      <button class="btn" id="startBtn">연습 시작</button>
+      <button class="btn" id="startBtn">?곗뒿 ?쒖옉</button>
     </div>
   </div>
 
-  <!-- 게임 화면 -->
+  <!-- 寃뚯엫 ?붾㈃ -->
   <div class="game-screen" id="gameScreen">
     <div class="top-bar">
-      <h2>🕹️ 나타나는 좌석을 빠르게 클릭!</h2>
-      <button class="btn secondary" id="giveupBtn" style="width:auto;padding:7px 14px;font-size:.88rem">포기하기</button>
+      <h2>?빘截??섑??섎뒗 醫뚯꽍??鍮좊Ⅴ寃??대┃!</h2>
+      <button class="btn secondary" id="giveupBtn" style="width:auto;padding:7px 14px;font-size:.88rem">?ш린?섍린</button>
     </div>
 
     <div class="stats-row">
-      <div class="stat-box">라운드<b id="roundNum">-</b></div>
-      <div class="stat-box">경과시간<b id="elapsedTime">0.00초</b></div>
-      <div class="stat-box">남은 좌석<b id="remainSeats">-</b></div>
-      <div class="stat-box">놓친 횟수<b id="failCount">0회</b></div>
+      <div class="stat-box">?쇱슫??b id="roundNum">-</b></div>
+      <div class="stat-box">寃쎄낵?쒓컙<b id="elapsedTime">0.00珥?/b></div>
+      <div class="stat-box">?⑥? 醫뚯꽍<b id="remainSeats">-</b></div>
+      <div class="stat-box">?볦튇 ?잛닔<b id="failCount">0??/b></div>
     </div>
 
-    <div class="stage-label">🎤 STAGE</div>
+    <div class="stage-label">?렎 STAGE</div>
     <div class="seat-grid" id="seatGrid"></div>
 
     <div class="legend">
-      <span><i style="background:var(--grape)"></i>내 배정 좌석 (클릭 가능)</span>
-      <span><i style="background:#c0392b"></i>곧 사라짐 (위험!)</span>
-      <span><i style="background:var(--ok)"></i>선택 완료</span>
-      <span><i style="background:#c5bedd"></i>이미 선택된 좌석</span>
+      <span><i style="background:var(--grape)"></i>??諛곗젙 醫뚯꽍 (?대┃ 媛??</span>
+      <span><i style="background:#c0392b"></i>怨??щ씪吏?(?꾪뿕!)</span>
+      <span><i style="background:var(--ok)"></i>?좏깮 ?꾨즺</span>
+      <span><i style="background:#c5bedd"></i>?대? ?좏깮??醫뚯꽍</span>
     </div>
   </div>
 
 </main>
 
-<!-- 토스트 -->
-<div class="toast" id="toast">이미 선택된 좌석입니다</div>
+<!-- ?좎뒪??-->
+<div class="toast" id="toast">?대? ?좏깮??醫뚯꽍?낅땲??/div>
 
-<!-- 결제 확인 모달 -->
+<!-- 寃곗젣 ?뺤씤 紐⑤떖 -->
 <div class="overlay" id="payModal" hidden>
   <div class="modal-card">
-    <h2>결제하기</h2>
-    <p>연습용 가상 결제창입니다. 실제 결제는 이루어지지 않습니다.</p>
+    <h2>寃곗젣?섍린</h2>
+    <p>?곗뒿??媛??寃곗젣李쎌엯?덈떎. ?ㅼ젣 寃곗젣???대（?댁?吏 ?딆뒿?덈떎.</p>
     <dl>
-      <div><dt>선택 좌석</dt><dd id="paySeatLabel"></dd></div>
-      <div><dt>좌석 등급</dt><dd>R석</dd></div>
-      <div><dt>티켓 금액</dt><dd id="payPrice">154,000원</dd></div>
-      <div><dt>예매 수수료</dt><dd>4,000원</dd></div>
-      <div><dt>총 결제 금액</dt><dd id="payTotal">158,000원</dd></div>
+      <div><dt>?좏깮 醫뚯꽍</dt><dd id="paySeatLabel"></dd></div>
+      <div><dt>醫뚯꽍 ?깃툒</dt><dd>R??/dd></div>
+      <div><dt>?곗폆 湲덉븸</dt><dd id="payPrice">154,000??/dd></div>
+      <div><dt>?덈ℓ ?섏닔猷?/dt><dd>4,000??/dd></div>
+      <div><dt>珥?寃곗젣 湲덉븸</dt><dd id="payTotal">158,000??/dd></div>
     </dl>
     <div style="display:flex;gap:10px">
-      <button class="btn secondary" id="payCancelBtn">취소</button>
-      <button class="btn" id="payConfirmBtn">결제하기</button>
+      <button class="btn secondary" id="payCancelBtn">痍⑥냼</button>
+      <button class="btn" id="payConfirmBtn">寃곗젣?섍린</button>
     </div>
   </div>
 </div>
 
-<!-- 라운드 완료 -->
+<!-- ?쇱슫???꾨즺 -->
 <div class="overlay" id="roundDoneModal" hidden>
   <div class="modal-card">
-    <h2 id="roundDoneTitle">🎉 라운드 성공!</h2>
+    <h2 id="roundDoneTitle">?럦 ?쇱슫???깃났!</h2>
     <div class="result-time" id="roundTime"></div>
     <p id="roundInfo"></p>
-    <button class="btn" id="nextRoundBtn">다음 라운드</button>
+    <button class="btn" id="nextRoundBtn">?ㅼ쓬 ?쇱슫??/button>
   </div>
 </div>
 
-<!-- 최종 결과 -->
+<!-- 理쒖쥌 寃곌낵 -->
 <div class="overlay" id="doneModal" hidden>
   <div class="modal-card">
-    <h2>🏆 게임 완료!</h2>
-    <p style="margin-bottom:16px;color:var(--sub);font-size:.92rem">3라운드 최종 결과</p>
+    <h2>?룇 寃뚯엫 ?꾨즺!</h2>
+    <p style="margin-bottom:16px;color:var(--sub);font-size:.92rem">3?쇱슫??理쒖쥌 寃곌낵</p>
     <div id="finalResults" style="margin-bottom:18px"></div>
     <p id="finalSummary" style="margin-bottom:18px;font-weight:600"></p>
-    <button class="btn" id="retryBtn">다시 하기</button>
+    <button class="btn" id="retryBtn">?ㅼ떆 ?섍린</button>
   </div>
 </div>
 
-<!-- 매진 모달 -->
+<!-- 留ㅼ쭊 紐⑤떖 -->
 <div class="overlay" id="soldModal" hidden>
   <div class="modal-card bad">
-    <h2>😭 모든 좌석이 사라졌어요</h2>
-    <p id="soldInfo">모든 배정 좌석이 타임오버됐어요.</p>
-    <button class="btn" id="soldRetryBtn">다시 하기</button>
+    <h2>?삲 紐⑤뱺 醫뚯꽍???щ씪議뚯뼱??/h2>
+    <p id="soldInfo">紐⑤뱺 諛곗젙 醫뚯꽍????꾩삤踰꾨릱?댁슂.</p>
+    <button class="btn" id="soldRetryBtn">?ㅼ떆 ?섍린</button>
   </div>
 </div>
 
 <script>
 (() => {
-  /* ═══════════════════════════════════════
-     설정값
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?ㅼ젙媛?
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   const COUNTDOWN_SEC  = 5;
   const GRID_COLS      = 20;
   const GRID_ROWS      = 14;
-  const ASSIGN_MIN     = 3;    // 라운드당 최소 좌석 수 (두더지 모드엔 3개 이상)
+  const ASSIGN_MIN     = 3;    // ?쇱슫?쒕떦 理쒖냼 醫뚯꽍 ??(?먮뜑吏 紐⑤뱶??3媛??댁긽)
   const ASSIGN_MAX     = 5;
-  const TIMER_MIN_MS   = 700;
-  const TIMER_MAX_MS   = 1500;
+  const TIMER_MIN_MS   = 1200;
+  const TIMER_MAX_MS   = 2000;
   const DANGER_MS      = 400;
   const TOTAL_ROUNDS   = 3;
 
-  /* ═══════════════════════════════════════
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
      DOM
-  ═══════════════════════════════════════ */
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   const $ = id => document.getElementById(id);
   const homeScreen    = $('homeScreen');
   const gameScreen    = $('gameScreen');
@@ -355,9 +355,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   const doneModal     = $('doneModal');
   const soldModal     = $('soldModal');
 
-  /* ═══════════════════════════════════════
-     상태
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?곹깭
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   // phase: idle | countdown | playing | paying | roundDone | sold | finalDone
   let phase = 'idle';
   let countTimer = null, gameLoop = null;
@@ -368,18 +368,18 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
   let fails = 0;
   let clickedCount = 0;
   let mineIndices = [];
-  let seatTimers = {};   // idx → { duration, state, activatedAt, deadline }
+  let seatTimers = {};   // idx ??{ duration, state, activatedAt, deadline }
   let pendingIdx = null;
   let toastTimeout = null;
 
   const TOTAL = GRID_COLS * GRID_ROWS;
 
-  /* ═══════════════════════════════════════
-     유틸
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?좏떥
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   const rand    = (a, b) => a + Math.random() * (b - a);
   const randInt = (a, b) => Math.floor(rand(a, b + 1));
-  const fmt     = ms => (ms / 1000).toFixed(2) + '초';
+  const fmt     = ms => (ms / 1000).toFixed(2) + '珥?;
 
   function loadBest() {
     try { const v = parseFloat(localStorage.getItem('ticketBest')); return isNaN(v) ? null : v; }
@@ -389,18 +389,18 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     try { localStorage.setItem('ticketBest', String(ms)); } catch {}
   }
   function rowLabel(idx) {
-    return `${Math.floor(idx / GRID_COLS) + 1}열 ${idx % GRID_COLS + 1}번`;
+    return `${Math.floor(idx / GRID_COLS) + 1}??${idx % GRID_COLS + 1}踰?;
   }
   function zoneLabel(idx) {
     const col = idx % GRID_COLS;
-    if (col < GRID_COLS / 3)       return 'A구역';
-    if (col < (GRID_COLS * 2) / 3) return 'B구역';
-    return 'C구역';
+    if (col < GRID_COLS / 3)       return 'A援ъ뿭';
+    if (col < (GRID_COLS * 2) / 3) return 'B援ъ뿭';
+    return 'C援ъ뿭';
   }
 
-  /* ═══════════════════════════════════════
-     그리드 초기화
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     洹몃━??珥덇린??
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function buildGrid() {
     seatGrid.innerHTML = '';
     seatGrid.style.gridTemplateColumns = `repeat(${GRID_COLS}, minmax(0, 1fr))`;
@@ -424,9 +424,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     }
   }
 
-  /* ═══════════════════════════════════════
-     좌석 배정
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     醫뚯꽍 諛곗젙
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function assignSeats() {
     const count = randInt(ASSIGN_MIN, ASSIGN_MAX);
     const pool = Array.from({ length: TOTAL }, (_, i) => i);
@@ -437,9 +437,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     return pool.slice(0, count);
   }
 
-  /* ═══════════════════════════════════════
-     카운트다운
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     移댁슫?몃떎??
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function startCountdown() {
     phase = 'countdown';
     countLeft = COUNTDOWN_SEC;
@@ -463,9 +463,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     }, 1000);
   }
 
-  /* ═══════════════════════════════════════
-     라운드 시작
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?쇱슫???쒖옉
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function startRound() {
     phase = 'playing';
     fails = 0;
@@ -479,12 +479,12 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
 
     $('roundNum').textContent = `${currentRound} / ${TOTAL_ROUNDS}`;
     mineIndices = assignSeats();
-    remainSeatsEl.textContent = mineIndices.length + '석';
-    failCountEl.textContent = '0회';
+    remainSeatsEl.textContent = mineIndices.length + '??;
+    failCountEl.textContent = '0??;
 
     roundStart = performance.now();
 
-    // 모든 좌석을 waiting으로 등록 후 첫 번째만 활성화
+    // 紐⑤뱺 醫뚯꽍??waiting?쇰줈 ?깅줉 ??泥?踰덉㎏留??쒖꽦??
     mineIndices.forEach(idx => {
       seatTimers[idx] = { duration: 0, state: 'waiting', activatedAt: 0, deadline: 0 };
     });
@@ -494,12 +494,12 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     gameLoop = requestAnimationFrame(tick);
   }
 
-  /* ═══════════════════════════════════════
-     두더지 모드: 다음 대기 좌석 활성화
-     phase 체크 없이 호출 가능 — 내부에서 playing/paying 모두 허용
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?먮뜑吏 紐⑤뱶: ?ㅼ쓬 ?湲?醫뚯꽍 ?쒖꽦??
+     phase 泥댄겕 ?놁씠 ?몄텧 媛?????대??먯꽌 playing/paying 紐⑤몢 ?덉슜
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function activateNextSeat() {
-    // playing 또는 paying 중에도 다음 좌석을 미리 활성화할 수 있도록 허용
+    // playing ?먮뒗 paying 以묒뿉???ㅼ쓬 醫뚯꽍??誘몃━ ?쒖꽦?뷀븷 ???덈룄濡??덉슜
     if (phase !== 'playing' && phase !== 'paying') return;
     const next = mineIndices.find(idx => seatTimers[idx]?.state === 'waiting');
     if (next == null) return;
@@ -529,16 +529,16 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     seatTimers[idx].deadline = performance.now() + duration;
   }
 
-  /* ═══════════════════════════════════════
-     게임 루프
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     寃뚯엫 猷⑦봽
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function tick() {
     if (phase !== 'playing') return;
     const now = performance.now();
     elapsedTimeEl.textContent = fmt(now - roundStart);
 
     let activeCount = 0;
-    let needNext = false;  // 이번 tick에서 타임오버가 발생했는지
+    let needNext = false;  // ?대쾲 tick?먯꽌 ??꾩삤踰꾧? 諛쒖깮?덈뒗吏
 
     for (const idx of mineIndices) {
       const info = seatTimers[idx];
@@ -550,15 +550,15 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
         if (!btn) continue;
 
         if (remaining <= 0) {
-          // 타임오버
+          // ??꾩삤踰?
           info.state = 'taken';
           btn.classList.remove('mine', 'danger');
           btn.classList.add('taken');
           btn.setAttribute('disabled', '');
           fails++;
-          failCountEl.textContent = fails + '회';
-          remainSeatsEl.textContent = Math.max(0, mineIndices.length - clickedCount - fails) + '석';
-          showToast('시간 초과!');
+          failCountEl.textContent = fails + '??;
+          remainSeatsEl.textContent = Math.max(0, mineIndices.length - clickedCount - fails) + '??;
+          showToast('?쒓컙 珥덇낵!');
           activeCount--;
           needNext = true;
         } else if (remaining < DANGER_MS) {
@@ -567,17 +567,17 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
       }
     }
 
-    // 타임오버 발생 시 다음 좌석 활성화
+    // ??꾩삤踰?諛쒖깮 ???ㅼ쓬 醫뚯꽍 ?쒖꽦??
     if (needNext) activateNextSeat();
 
-    // 종료 조건 재계산
+    // 醫낅즺 議곌굔 ?ш퀎??
     const waitingCount = mineIndices.filter(i => seatTimers[i]?.state === 'waiting').length;
     const payingCount  = mineIndices.filter(i => seatTimers[i]?.state === 'paying').length;
-    // activeCount가 needNext 반영 후 0이고, waiting·paying도 없으면 종료
+    // activeCount媛 needNext 諛섏쁺 ??0?닿퀬, waiting쨌paying???놁쑝硫?醫낅즺
     const liveActive = mineIndices.filter(i => seatTimers[i]?.state === 'active').length;
     if (liveActive === 0 && waitingCount === 0 && payingCount === 0) {
       if (clickedCount > 0) {
-        // 성공했는데 아직 playing이면 (결제 없이 클릭 성공한 경우 — 현재 로직상 없지만 방어)
+        // ?깃났?덈뒗???꾩쭅 playing?대㈃ (寃곗젣 ?놁씠 ?대┃ ?깃났??寃쎌슦 ???꾩옱 濡쒖쭅???놁?留?諛⑹뼱)
         endRoundSuccess(now);
       } else {
         endSold();
@@ -588,9 +588,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     gameLoop = requestAnimationFrame(tick);
   }
 
-  /* ═══════════════════════════════════════
-     좌석 클릭
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     醫뚯꽍 ?대┃
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function onSeatClick(idx) {
     if (phase !== 'playing') return;
     const info = seatTimers[idx];
@@ -598,26 +598,26 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
 
     const now = performance.now();
     if (now >= info.deadline) {
-      // 클릭했지만 이미 expired
+      // ?대┃?덉?留??대? expired
       info.state = 'taken';
       const btn = $(`seat-${idx}`);
       btn.classList.remove('mine', 'danger');
       btn.classList.add('taken');
       btn.setAttribute('disabled', '');
       fails++;
-      failCountEl.textContent = fails + '회';
-      remainSeatsEl.textContent = Math.max(0, mineIndices.length - clickedCount - fails) + '석';
-      showToast('시간 초과!');
+      failCountEl.textContent = fails + '??;
+      remainSeatsEl.textContent = Math.max(0, mineIndices.length - clickedCount - fails) + '??;
+      showToast('?쒓컙 珥덇낵!');
       activateNextSeat();
       return;
     }
 
-    // 성공: 결제 모달 열기
+    // ?깃났: 寃곗젣 紐⑤떖 ?닿린
     info.state = 'paying';
     pendingIdx = idx;
     phase = 'paying';
 
-    // 결제창 여는 동안 다음 좌석 미리 활성화
+    // 寃곗젣李??щ뒗 ?숈븞 ?ㅼ쓬 醫뚯꽍 誘몃━ ?쒖꽦??
     activateNextSeat();
 
     const btn = $(`seat-${idx}`);
@@ -627,37 +627,37 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     payModal.hidden = false;
   }
 
-  /* ═══════════════════════════════════════
-     토스트
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?좎뒪??
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function showToast(msg) {
     if (toastTimeout) clearTimeout(toastTimeout);
-    toast.textContent = msg || '이미 선택된 좌석입니다';
+    toast.textContent = msg || '?대? ?좏깮??醫뚯꽍?낅땲??;
     toast.classList.add('show');
     toastTimeout = setTimeout(() => {
       toast.classList.remove('show');
     }, 1600);
   }
 
-  /* ═══════════════════════════════════════
-     결제 취소
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     寃곗젣 痍⑥냼
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   $('payCancelBtn').addEventListener('click', () => {
     if (phase !== 'paying' || pendingIdx == null) return;
     const info = seatTimers[pendingIdx];
     const btn  = $(`seat-${pendingIdx}`);
 
     if (performance.now() >= info.deadline) {
-      // 취소하는 사이에 expired
+      // 痍⑥냼?섎뒗 ?ъ씠??expired
       info.state = 'taken';
       btn.classList.remove('mine', 'danger');
       btn.classList.add('taken');
       fails++;
-      failCountEl.textContent = fails + '회';
-      showToast('시간 초과!');
-      // activateNextSeat는 클릭 시점에 이미 호출됨
+      failCountEl.textContent = fails + '??;
+      showToast('?쒓컙 珥덇낵!');
+      // activateNextSeat???대┃ ?쒖젏???대? ?몄텧??
     } else {
-      // 아직 살아있으면 타이머 복원
+      // ?꾩쭅 ?댁븘?덉쑝硫???대㉧ 蹂듭썝
       info.state = 'active';
       btn.removeAttribute('disabled');
       const remaining = info.deadline - performance.now();
@@ -678,22 +678,22 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     gameLoop = requestAnimationFrame(tick);
   });
 
-  /* ═══════════════════════════════════════
-     결제 확인
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     寃곗젣 ?뺤씤
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   $('payConfirmBtn').addEventListener('click', () => {
     if (phase !== 'paying' || pendingIdx == null) return;
     const info = seatTimers[pendingIdx];
 
     if (performance.now() >= info.deadline) {
-      // 결제창 열어있는 사이에 expired
+      // 寃곗젣李??댁뼱?덈뒗 ?ъ씠??expired
       info.state = 'taken';
       const btn = $(`seat-${pendingIdx}`);
       btn.classList.remove('mine', 'danger');
       btn.classList.add('taken');
       fails++;
-      failCountEl.textContent = fails + '회';
-      showToast('시간 초과!');
+      failCountEl.textContent = fails + '??;
+      showToast('?쒓컙 珥덇낵!');
       pendingIdx = null;
       phase = 'playing';
       payModal.hidden = true;
@@ -701,7 +701,7 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
       return;
     }
 
-    // 성공
+    // ?깃났
     info.state = 'clicked';
     const btn = $(`seat-${pendingIdx}`);
     btn.classList.remove('mine', 'danger');
@@ -711,9 +711,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     endRoundSuccess(performance.now());
   });
 
-  /* ═══════════════════════════════════════
-     라운드 성공
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?쇱슫???깃났
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function endRoundSuccess(now) {
     phase = 'roundDone';
     cancelAnimationFrame(gameLoop);
@@ -722,9 +722,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     roundResults.push({ round: currentRound, time: roundTime, success: true, fails });
 
     if (currentRound < TOTAL_ROUNDS) {
-      $('roundDoneTitle').textContent = `🎉 ${currentRound}라운드 성공!`;
+      $('roundDoneTitle').textContent = `?럦 ${currentRound}?쇱슫???깃났!`;
       $('roundTime').textContent = fmt(roundTime);
-      $('roundInfo').textContent = `${mineIndices.length}석 중 1석 선택 완료 · 놓친 횟수 ${fails}회`;
+      $('roundInfo').textContent = `${mineIndices.length}??以?1???좏깮 ?꾨즺 쨌 ?볦튇 ?잛닔 ${fails}??;
       $('roundDoneModal').hidden = false;
       $('nextRoundBtn').focus();
     } else {
@@ -732,26 +732,26 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     }
   }
 
-  /* ═══════════════════════════════════════
-     라운드 실패 → 자동으로 다음 라운드 (또는 최종 결과)
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?쇱슫???ㅽ뙣 ???먮룞?쇰줈 ?ㅼ쓬 ?쇱슫??(?먮뒗 理쒖쥌 寃곌낵)
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function endSold() {
     phase = 'sold';
     cancelAnimationFrame(gameLoop);
     roundResults.push({ round: currentRound, time: performance.now() - roundStart, success: false, fails });
 
     if (currentRound < TOTAL_ROUNDS) {
-      showToast(`😭 ${currentRound}라운드 실패! 잠시 후 다음 라운드가 시작됩니다`);
+      showToast(`?삲 ${currentRound}?쇱슫???ㅽ뙣! ?좎떆 ???ㅼ쓬 ?쇱슫?쒓? ?쒖옉?⑸땲??);
       setTimeout(() => nextRound(), 2200);
     } else {
-      showToast(`😭 ${currentRound}라운드 실패!`);
+      showToast(`?삲 ${currentRound}?쇱슫???ㅽ뙣!`);
       setTimeout(() => showFinalResults(), 1800);
     }
   }
 
-  /* ═══════════════════════════════════════
-     최종 결과
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     理쒖쥌 寃곌낵
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function showFinalResults() {
     phase = 'finalDone';
     cancelAnimationFrame(gameLoop);
@@ -759,8 +759,8 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     let html = '', successCount = 0, totalTime = 0, totalFails = 0;
     roundResults.forEach(r => {
       html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem">`;
-      html += `<span>${r.success ? '✅' : '❌'} ${r.round}라운드</span>`;
-      html += `<span>${r.success ? fmt(r.time) : '-'} (놓침 ${r.fails}회)</span>`;
+      html += `<span>${r.success ? '?? : '??} ${r.round}?쇱슫??/span>`;
+      html += `<span>${r.success ? fmt(r.time) : '-'} (?볦묠 ${r.fails}??</span>`;
       html += `</div>`;
       if (r.success) { successCount++; totalTime += r.time; }
       totalFails += r.fails;
@@ -768,9 +768,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     $('finalResults').innerHTML = html;
 
     const avgTime = successCount > 0 ? totalTime / successCount : 0;
-    $('finalSummary').textContent = `성공 ${successCount} / ${TOTAL_ROUNDS}라운드` +
-      (successCount > 0 ? ` · 평균 ${fmt(avgTime)}` : '') +
-      ` · 총 놓친 횟수 ${totalFails}회`;
+    $('finalSummary').textContent = `?깃났 ${successCount} / ${TOTAL_ROUNDS}?쇱슫?? +
+      (successCount > 0 ? ` 쨌 ?됯퇏 ${fmt(avgTime)}` : '') +
+      ` 쨌 珥??볦튇 ?잛닔 ${totalFails}??;
 
     if (successCount === TOTAL_ROUNDS) {
       const prev = loadBest();
@@ -781,9 +781,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     $('retryBtn').focus();
   }
 
-  /* ═══════════════════════════════════════
-     리셋
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     由ъ뀑
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function reset() {
     phase = 'idle';
     clearInterval(countTimer);
@@ -804,9 +804,9 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     countdownNum.textContent = COUNTDOWN_SEC;
   }
 
-  /* ═══════════════════════════════════════
-     다음 라운드
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?ㅼ쓬 ?쇱슫??
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   function nextRound() {
     $('roundDoneModal').hidden = true;
     soldModal.hidden = true;
@@ -828,580 +828,14 @@ dt { color: var(--sub); } dd { margin: 0; font-weight: 600; }
     }, 1000);
   }
 
-  /* ═══════════════════════════════════════
-     이벤트 연결
-  ═══════════════════════════════════════ */
+  /* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??
+     ?대깽???곌껐
+  ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
   startBtn.addEventListener('click', startCountdown);
   giveupBtn.addEventListener('click', () => { cancelAnimationFrame(gameLoop); reset(); });
   $('nextRoundBtn').addEventListener('click', nextRound);
   $('soldRetryBtn').addEventListener('click', nextRound);
   $('retryBtn').addEventListener('click', reset);
-})();
-</script>
-
-  /* ═══════════════════════════════════════
-     DOM
-  ═══════════════════════════════════════ */
-  const $ = id => document.getElementById(id);
-  const homeScreen    = $('homeScreen');
-  const gameScreen    = $('gameScreen');
-  const startBtn      = $('startBtn');
-  const giveupBtn     = $('giveupBtn');
-  const countdownWrap = $('countdownWrap');
-  const countdownNum  = $('countdownNum');
-  const seatGrid      = $('seatGrid');
-  const elapsedTimeEl = $('elapsedTime');
-  const remainSeatsEl = $('remainSeats');
-  const failCountEl   = $('failCount');
-  const toast         = $('toast');
-  const payModal      = $('payModal');
-  const doneModal     = $('doneModal');
-  const soldModal     = $('soldModal');
-
-  /* ═══════════════════════════════════════
-     상태
-  ═══════════════════════════════════════ */
-  let phase = 'idle';  // idle | countdown | playing | paying | roundDone | finalDone | sold
-  let countTimer = null, gameLoop = null;
-  let countLeft = COUNTDOWN_SEC;
-  let gameStart = 0;
-  let roundStart = 0;
-  let currentRound = 0;
-  let roundResults = []; // { round, time, success, fails }
-  let fails = 0;
-  let mineIndices = [];       // 나에게 배정된 좌석 인덱스 배열
-  let seatTimers = {};        // { idx: { deadline, duration, staggerAt, state } }
-  let clickedCount = 0;
-  let pendingIdx = null;      // 결제 대기 중인 좌석 인덱스
-  let toastTimeout = null;
-
-  const TOTAL = GRID_COLS * GRID_ROWS;
-
-  /* ═══════════════════════════════════════
-     유틸
-  ═══════════════════════════════════════ */
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const randInt = (a, b) => Math.floor(rand(a, b + 1));
-  const fmt = ms => (ms / 1000).toFixed(2) + '초';
-
-  function loadBest() {
-    try { const v = parseFloat(localStorage.getItem('ticketBest')); return isNaN(v) ? null : v; }
-    catch { return null; }
-  }
-  function saveBest(ms) {
-    try { localStorage.setItem('ticketBest', String(ms)); } catch {}
-  }
-  function refreshBest() {
-    const b = loadBest();
-    // 최고기록은 최종결과 화면에서 표시
-    _ = b; // suppress lint
-  }
-
-  function rowLabel(idx) {
-    const row = Math.floor(idx / GRID_COLS);
-    const col = idx % GRID_COLS;
-    return `${row + 1}열 ${col + 1}번`;
-  }
-  function zoneLabel(idx) {
-    const col = idx % GRID_COLS;
-    if (col < GRID_COLS / 3)        return 'A구역';
-    if (col < (GRID_COLS * 2) / 3)  return 'B구역';
-    return 'C구역';
-  }
-
-  /* ═══════════════════════════════════════
-     그리드 초기화
-  ═══════════════════════════════════════ */
-  function buildGrid() {
-    seatGrid.innerHTML = '';
-    seatGrid.style.gridTemplateColumns = `repeat(${GRID_COLS}, minmax(0, 1fr))`;
-
-    for (let i = 0; i < TOTAL; i++) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'seat-btn';
-      btn.id = `seat-${i}`;
-      btn.setAttribute('aria-label', rowLabel(i));
-      btn.setAttribute('disabled', '');
-
-      const body = document.createElement('div');
-      body.className = 'seat-body';
-
-      const bar = document.createElement('div');
-      bar.className = 'timer-bar';
-      bar.style.transform = 'scaleX(1)';
-
-      const label = document.createElement('div');
-      label.className = 'seat-label';
-      label.textContent = rowLabel(i);
-
-      btn.appendChild(body);
-      btn.appendChild(bar);
-      btn.appendChild(label);
-      btn.addEventListener('click', () => onSeatClick(i));
-      seatGrid.appendChild(btn);
-    }
-  }
-
-  /* ═══════════════════════════════════════
-     좌석 배정
-  ═══════════════════════════════════════ */
-  function assignSeats() {
-    const count = randInt(ASSIGN_MIN, ASSIGN_MAX);
-    const pool = Array.from({ length: TOTAL }, (_, i) => i);
-    // Fisher-Yates shuffle
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = randInt(0, i);
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, count);
-  }
-
-  /* ═══════════════════════════════════════
-     카운트다운
-  ═══════════════════════════════════════ */
-  function startCountdown() {
-    phase = 'countdown';
-    countLeft = COUNTDOWN_SEC;
-    countdownWrap.style.display = 'block';
-    countdownNum.textContent = countLeft;
-    startBtn.disabled = true;
-
-    // 첫 라운드 시작
-    if (currentRound === 0) {
-      currentRound = 1;
-      roundResults = [];
-      gameStart = performance.now();
-    }
-
-    countTimer = setInterval(() => {
-      countLeft--;
-      countdownNum.textContent = Math.max(0, countLeft);
-      if (countLeft <= 0) {
-        clearInterval(countTimer);
-        startRound();
-      }
-    }, 1000);
-  }
-
-  /* ═══════════════════════════════════════
-     라운드 시작
-  ═══════════════════════════════════════ */
-  function startRound() {
-    phase = 'playing';
-    fails = 0;
-    clickedCount = 0;
-    pendingIdx = null;
-    seatTimers = {};
-
-    homeScreen.style.display = 'none';
-    gameScreen.classList.add('active');
-    buildGrid();
-
-    $('roundNum').textContent = `${currentRound} / ${TOTAL_ROUNDS}`;
-
-    mineIndices = assignSeats();
-    remainSeatsEl.textContent = mineIndices.length + '석';
-    failCountEl.textContent = '0회';
-
-    roundStart = performance.now();
-
-    // 두더지 모드: 첫 번째 좌석만 활성화, 이후 순차적으로
-    mineIndices.forEach(idx => {
-      seatTimers[idx] = { duration: 0, state: 'waiting' };
-    });
-    activateNextSeat();
-
-    // 게임 루프
-    gameLoop = requestAnimationFrame(tick);
-  }
-
-  /* 대기 중인 첫 번째 좌석을 활성화 */
-  function activateNextSeat() {
-    if (phase !== 'playing') return;
-    const next = mineIndices.find(idx => seatTimers[idx]?.state === 'waiting');
-    if (next == null) return; // 남은 대기 좌석 없음
-    const duration = rand(TIMER_MIN_MS, TIMER_MAX_MS);
-    seatTimers[next].duration = duration;
-    activateSeat(next, duration);
-  }
-
-  function activateSeat(idx, duration) {
-    const btn = $(`seat-${idx}`);
-    if (!btn) return;
-    btn.classList.add('mine');
-    btn.removeAttribute('disabled');
-
-    const bar = btn.querySelector('.timer-bar');
-    // CSS transition으로 타이머바 애니메이션
-    bar.style.transition = 'none';
-    bar.style.transform = 'scaleX(1)';
-    // 다음 프레임에서 transition 시작
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        bar.style.transition = `transform ${duration}ms linear`;
-        bar.style.transform = 'scaleX(0)';
-      });
-    });
-
-    seatTimers[idx].state = 'active';
-    seatTimers[idx].activatedAt = performance.now();
-    seatTimers[idx].deadline = performance.now() + duration;
-  }
-
-  /* ═══════════════════════════════════════
-     게임 루프
-  ═══════════════════════════════════════ */
-  function tick() {
-    if (phase !== 'playing') return;
-    const now = performance.now();
-    const elapsed = now - roundStart;
-    elapsedTimeEl.textContent = fmt(elapsed);
-
-    let activeCount = 0;
-
-    for (const idx of mineIndices) {
-      const info = seatTimers[idx];
-      if (!info || info.state === 'waiting' || info.state === 'clicked' || info.state === 'taken') continue;
-      if (info.state === 'active') {
-        activeCount++;
-        const remaining = info.deadline - now;
-        const btn = $(`seat-${idx}`);
-        if (!btn) continue;
-
-        if (remaining <= 0) {
-          // 타임오버
-          info.state = 'taken';
-          btn.classList.remove('mine', 'danger');
-          btn.classList.add('taken');
-          btn.setAttribute('disabled', '');
-          fails++;
-          failCountEl.textContent = fails + '회';
-          remainSeatsEl.textContent = (mineIndices.length - clickedCount - fails) + '석';
-          showToast();
-          activateNextSeat(); // 두더지 모드: 다음 좌석 활성화
-        } else if (remaining < DANGER_MS) {
-          btn.classList.add('danger');
-        }
-      }
-    }
-
-    // 종료 조건: 활성 좌석이 없고, 아직 waiting인 좌석도 없을 때
-    const waitingCount = mineIndices.filter(i => seatTimers[i]?.state === 'waiting').length;
-    const payingCount  = mineIndices.filter(i => seatTimers[i]?.state === 'paying').length;
-    if (activeCount === 0 && waitingCount === 0 && payingCount === 0) {
-      if (clickedCount === 0) {
-        endSold();
-        return;
-      } else if (phase === 'playing') {
-        endDone(now);
-        return;
-      }
-    }
-
-    gameLoop = requestAnimationFrame(tick);
-  }
-
-  /* ═══════════════════════════════════════
-     좌석 클릭
-  ═══════════════════════════════════════ */
-  function onSeatClick(idx) {
-    if (phase !== 'playing') return;
-    const info = seatTimers[idx];
-    if (!info || info.state !== 'active') return;
-
-    const now = performance.now();
-
-    // 이미 deadline 지났는지 재확인
-    if (now >= info.deadline) {
-      info.state = 'taken';
-      const btn = $(`seat-${idx}`);
-      btn.classList.remove('mine', 'danger');
-      btn.classList.add('taken');
-      btn.setAttribute('disabled', '');
-      fails++;
-      failCountEl.textContent = fails + '회';
-      remainSeatsEl.textContent = (mineIndices.length - clickedCount - fails) + '석';
-      showToast();
-      return;
-    }
-
-    // 성공: 결제 모달
-    info.state = 'paying';
-    pendingIdx = idx;
-    phase = 'paying';
-    // 두더지 모드: 결제창 뜨는 동안 다음 좌석 미리 활성화
-    activateNextSeat();
-
-    const btn = $(`seat-${idx}`);
-    btn.querySelector('.timer-bar').style.transition = 'none'; // 바 멈춤
-    btn.setAttribute('disabled', '');
-
-    $('paySeatLabel').textContent = `${zoneLabel(idx)} ${rowLabel(idx)}`;
-    payModal.hidden = false;
-  }
-
-  /* ═══════════════════════════════════════
-     토스트
-  ═══════════════════════════════════════ */
-  function showToast(msg) {
-    if (toastTimeout) clearTimeout(toastTimeout);
-    toast.textContent = msg || '이미 선택된 좌석입니다';
-    toast.classList.add('show');
-    toastTimeout = setTimeout(() => {
-      toast.classList.remove('show');
-      toast.textContent = '이미 선택된 좌석입니다';
-    }, 1800);
-  }
-
-  /* ═══════════════════════════════════════
-     결제 취소 (다른 좌석 고르기)
-  ═══════════════════════════════════════ */
-  $('payCancelBtn').addEventListener('click', () => {
-    if (phase !== 'paying' || pendingIdx == null) return;
-    const info = seatTimers[pendingIdx];
-    const btn = $(`seat-${pendingIdx}`);
-
-    // 결제 취소한 사이에 타임오버됐는지 체크
-    if (performance.now() >= info.deadline) {
-      info.state = 'taken';
-      btn.classList.remove('mine', 'danger');
-      btn.classList.add('taken');
-      fails++;
-      failCountEl.textContent = fails + '회';
-      showToast();
-      // 이미 클릭 시점에 activateNextSeat 호출됐으므로 추가 호출 불필요
-    } else {
-      // 아직 살아있으면 다시 활성화
-      info.state = 'active';
-      btn.removeAttribute('disabled');
-      const remaining = info.deadline - performance.now();
-      const bar = btn.querySelector('.timer-bar');
-      const progress = remaining / info.duration;
-      bar.style.transition = 'none';
-      bar.style.transform = `scaleX(${progress})`;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          bar.style.transition = `transform ${remaining}ms linear`;
-          bar.style.transform = 'scaleX(0)';
-        });
-      });
-    }
-
-    pendingIdx = null;
-    phase = 'playing';
-    payModal.hidden = true;
-    gameLoop = requestAnimationFrame(tick);
-  });
-
-  /* ═══════════════════════════════════════
-     결제 확인
-  ═══════════════════════════════════════ */
-  $('payConfirmBtn').addEventListener('click', () => {
-    if (phase !== 'paying' || pendingIdx == null) return;
-
-    const info = seatTimers[pendingIdx];
-    // 결제창 열어 있는 동안 타임오버됐는지 최종 확인
-    if (performance.now() >= info.deadline) {
-      info.state = 'taken';
-      const btn = $(`seat-${pendingIdx}`);
-      btn.classList.remove('mine', 'danger');
-      btn.classList.add('taken');
-      fails++;
-      failCountEl.textContent = fails + '회';
-      showToast();
-      pendingIdx = null;
-      phase = 'playing';
-      payModal.hidden = true;
-      gameLoop = requestAnimationFrame(tick);
-      return;
-    }
-
-    // 최종 성공 → 라운드 종료!
-    info.state = 'clicked';
-    const btn = $(`seat-${pendingIdx}`);
-    btn.classList.remove('mine', 'danger');
-    btn.classList.add('clicked');
-    clickedCount++;
-    payModal.hidden = true;
-
-    // 라운드 성공 처리
-    endRoundSuccess(performance.now());
-  });
-
-  /* ═══════════════════════════════════════
-     라운드 성공
-  ═══════════════════════════════════════ */
-  function endRoundSuccess(now) {
-    phase = 'roundDone';
-    cancelAnimationFrame(gameLoop);
-
-    const roundTime = now - roundStart;
-    roundResults.push({
-      round: currentRound,
-      time: roundTime,
-      success: true,
-      fails: fails
-    });
-
-    if (currentRound < TOTAL_ROUNDS) {
-      $('roundDoneTitle').textContent = `🎉 ${currentRound}라운드 성공!`;
-      $('roundTime').textContent = fmt(roundTime);
-      $('roundInfo').textContent = `${mineIndices.length}석 중 1석 선택 완료 · 놓친 횟수 ${fails}회`;
-      $('roundDoneModal').hidden = false;
-      $('nextRoundBtn').focus();
-    } else {
-      // 마지막 라운드 → 최종 결과
-      showFinalResults();
-    }
-  }
-
-  /* ═══════════════════════════════════════
-     라운드 실패 (매진) → 자동으로 다음 라운드
-  ═══════════════════════════════════════ */
-  function endSold() {
-    phase = 'sold';
-    cancelAnimationFrame(gameLoop);
-
-    const roundTime = performance.now() - roundStart;
-    roundResults.push({
-      round: currentRound,
-      time: roundTime,
-      success: false,
-      fails: fails
-    });
-
-    if (currentRound < TOTAL_ROUNDS) {
-      // 실패 토스트 잠깐 보여주고 자동으로 다음 라운드
-      showToast(`😭 ${currentRound}라운드 실패! 잠시 후 다음 라운드가 시작됩니다`);
-      setTimeout(() => {
-        nextRound();
-      }, 2200);
-    } else {
-      // 마지막 라운드 실패 → 잠깐 토스트 후 최종 결과
-      showToast(`😭 ${currentRound}라운드 실패!`);
-      setTimeout(() => showFinalResults(), 1800);
-    }
-  }
-
-  /* ═══════════════════════════════════════
-     최종 결과
-  ═══════════════════════════════════════ */
-  function showFinalResults() {
-    phase = 'finalDone';
-    cancelAnimationFrame(gameLoop);
-
-    let html = '';
-    let successCount = 0;
-    let totalTime = 0;
-    let totalFails = 0;
-
-    roundResults.forEach(r => {
-      const icon = r.success ? '✅' : '❌';
-      const timeText = r.success ? fmt(r.time) : '-';
-      html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem">`;
-      html += `<span>${icon} ${r.round}라운드</span>`;
-      html += `<span>${timeText} (놓침 ${r.fails}회)</span>`;
-      html += `</div>`;
-      if (r.success) {
-        successCount++;
-        totalTime += r.time;
-      }
-      totalFails += r.fails;
-    });
-
-    $('finalResults').innerHTML = html;
-
-    const avgTime = successCount > 0 ? totalTime / successCount : 0;
-    const summary = `성공 ${successCount} / ${TOTAL_ROUNDS}라운드` +
-      (successCount > 0 ? ` · 평균 ${fmt(avgTime)}` : '') +
-      ` · 총 놓친 횟수 ${totalFails}회`;
-    $('finalSummary').textContent = summary;
-
-    // 최고 기록 갱신 (성공 3개일 경우 평균 시간으로)
-    if (successCount === TOTAL_ROUNDS) {
-      const prev = loadBest();
-      if (prev == null || avgTime < prev) {
-        saveBest(avgTime);
-      }
-    }
-
-    doneModal.hidden = false;
-    $('retryBtn').focus();
-  }
-
-  /* ═══════════════════════════════════════
-     게임 종료 - 성공 (삭제됨, endRoundSuccess로 대체)
-  ═══════════════════════════════════════ */
-
-  /* ═══════════════════════════════════════
-     게임 종료 - 매진 (endSold로 개편)
-  ═══════════════════════════════════════ */
-
-  /* ═══════════════════════════════════════
-     리셋
-  ═══════════════════════════════════════ */
-  function reset() {
-    phase = 'idle';
-    clearInterval(countTimer);
-    cancelAnimationFrame(gameLoop);
-    fails = 0;
-    clickedCount = 0;
-    mineIndices = [];
-    seatTimers = {};
-    pendingIdx = null;
-    currentRound = 0;
-    roundResults = [];
-
-    payModal.hidden = true;
-    doneModal.hidden = true;
-    soldModal.hidden = true;
-    $('roundDoneModal').hidden = true;
-    toast.classList.remove('show');
-
-    gameScreen.classList.remove('active');
-    homeScreen.style.display = 'block';
-    countdownWrap.style.display = 'none';
-    startBtn.disabled = false;
-    countdownNum.textContent = COUNTDOWN_SEC;
-  }
-
-  /* ═══════════════════════════════════════
-     다음 라운드
-  ═══════════════════════════════════════ */
-  function nextRound() {
-    $('roundDoneModal').hidden = true;
-    soldModal.hidden = true;
-    currentRound++;
-    countLeft = COUNTDOWN_SEC;
-    countdownWrap.style.display = 'block';
-    countdownNum.textContent = countLeft;
-    gameScreen.classList.remove('active');
-    homeScreen.style.display = 'block';
-    
-    countTimer = setInterval(() => {
-      countLeft--;
-      countdownNum.textContent = Math.max(0, countLeft);
-      if (countLeft <= 0) {
-        clearInterval(countTimer);
-        startRound();
-      }
-    }, 1000);
-  }
-
-  /* ═══════════════════════════════════════
-     이벤트 연결
-  ═══════════════════════════════════════ */
-  startBtn.addEventListener('click', startCountdown);
-  giveupBtn.addEventListener('click', () => { cancelAnimationFrame(gameLoop); reset(); });
-  $('nextRoundBtn').addEventListener('click', nextRound);
-  $('soldRetryBtn').addEventListener('click', nextRound);
-  $('retryBtn').addEventListener('click', reset);
-
-  /* ═══════════════════════════════════════
-     초기화
-  ═══════════════════════════════════════ */
-  // refreshBest 삭제됨 (최고기록은 최종결과에서만 표시)
 })();
 </script>
 </body>
