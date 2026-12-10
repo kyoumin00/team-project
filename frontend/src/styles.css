@@ -587,39 +587,50 @@ body {
   }
 }
 
-/* ---------- Tabs ---------- */
-.tabs-section {
-  margin-bottom: 2rem;
+/* ---------- Section nav (sticky) ---------- */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 4px var(--shadow);
 }
 
-.tabs {
+.section-nav-inner {
+  max-width: 920px;
+  margin: 0 auto;
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 2px solid var(--line);
-  padding-bottom: 0;
+  gap: 0.4rem;
+  padding: 0.5rem 1.25rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.tab {
+.section-nav button {
+  flex: 0 0 auto;
   background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
-  color: var(--text-dim);
-  padding: 0.7rem 1.4rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-  border-radius: 0;
-}
-
-.tab:hover {
+  border: 1px solid var(--line);
   color: var(--text);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.tab.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+.section-nav button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* 고정 네비에 섹션 머리말이 가려지지 않도록 여백 확보 */
+.section-anchor {
+  scroll-margin-top: 64px;
 }
 
 /* ---------- Venue list ---------- */
@@ -674,6 +685,39 @@ body {
   font-weight: 500;
 }
 
+.venue-capacity-sub {
+  font-weight: 400;
+  color: var(--line-dark);
+}
+
+/* 모달: 스탠딩/좌석 수용 인원 칩 */
+.venue-capacity-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.2rem;
+}
+
+.cap-chip {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+.cap-standing {
+  background: #e7f5ff;
+  color: #1971c2;
+  border-color: #a5d8ff;
+}
+
+.cap-seated {
+  background: #f3f0ff;
+  color: #6741d9;
+  border-color: #d0bfff;
+}
+
 .venue-address {
   margin: 0 0 0.5rem;
   font-size: 0.85rem;
@@ -701,7 +745,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
-  z-index: 50;
+  z-index: 100;
 }
 
 .modal-content {
@@ -766,6 +810,10 @@ body {
   line-height: 1.5;
 }
 
+.venue-map-link {
+  margin-top: 0.6rem !important;
+}
+
 .venue-modal-section a {
   color: var(--accent);
   text-decoration: none;
@@ -783,12 +831,9 @@ body {
 }
 
 @media (max-width: 560px) {
-  .tabs {
-    gap: 0.25rem;
-  }
-  .tab {
-    padding: 0.6rem 0.9rem;
-    font-size: 0.9rem;
+  .section-nav button {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
   }
   .venue-list {
     grid-template-columns: 1fr;

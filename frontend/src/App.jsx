@@ -14,12 +14,13 @@ export default function App() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth()); // 0-based
-  const [activeTab, setActiveTab] = useState("concerts"); // "concerts" or "venues"
 
   const [concerts, setConcerts] = useState([]);
   const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [venuesLoading, setVenuesLoading] = useState(false);
+  const [venuesError, setVenuesError] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD"
   const [listExpanded, setListExpanded] = useState(false); // 목록 펼치기
@@ -33,26 +34,30 @@ export default function App() {
   const [modalLoading, setModalLoading] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
 
-  const listRef = useRef(null);
+  // 섹션 점프용 ref
+  const calendarRef = useRef(null);
+  const concertsRef = useRef(null);
+  const venuesRef = useRef(null);
   const gameRef = useRef(null);
+
+  const scrollToRef = useCallback((ref) => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const toggleGame = useCallback(() => {
     setGameOpen((prev) => {
       const next = !prev;
       if (next) {
-        requestAnimationFrame(() => {
-          gameRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+        requestAnimationFrame(() => scrollToRef(gameRef));
       }
       return next;
     });
-  }, []);
+  }, [scrollToRef]);
 
   const monthStr = `${year}-${pad(month + 1)}`;
 
   // 월이 바뀔 때마다 해당 월 콘서트 로드
   useEffect(() => {
-    if (activeTab !== "concerts") return;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -69,28 +74,27 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [monthStr, activeTab]);
+  }, [monthStr]);
 
-  // 공연장 탭일 때 목록 로드
+  // 공연장 목록은 최초 1회 로드
   useEffect(() => {
-    if (activeTab !== "venues") return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
+    setVenuesLoading(true);
+    setVenuesError(null);
     fetchVenues()
       .then((items) => {
         if (!cancelled) setVenues(items);
       })
       .catch((err) => {
-        if (!cancelled) setError(err.message || "불러오기 실패");
+        if (!cancelled) setVenuesError(err.message || "불러오기 실패");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setVenuesLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [activeTab]);
+  }, []);
 
   // 월 이동 시 선택 날짜 초기화 + 목록 접기
   const goPrev = useCallback(() => {
@@ -125,14 +129,12 @@ export default function App() {
     setListExpanded(false);
   }, []);
 
-  // 캘린더 날짜 클릭 → 해당 날짜로 필터 + 목록으로 스크롤
+  // 캘린더 날짜 클릭 → 해당 날짜로 필터 + 콘서트 목록으로 스크롤
   const onSelectDate = useCallback((dateStr) => {
     setSelectedDate((prev) => (prev === dateStr ? null : dateStr));
     setListExpanded(true); // 날짜 선택 시 전체 펼침
-    requestAnimationFrame(() => {
-      listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, []);
+    requestAnimationFrame(() => scrollToRef(concertsRef));
+  }, [scrollToRef]);
 
   // 콘서트 클릭 → 상세 모달
   const openConcert = useCallback(async (concert) => {
@@ -194,12 +196,14 @@ export default function App() {
     setSearchResults([]);
   }, []);
 
-  // 선택 날짜에 따라 목록 필터
+  // 선택 날짜/검색에 따라 콘서트 목록 필터
   const visibleConcerts = useMemo(() => {
     if (searchQuery.trim()) return searchResults; // 검색 중일 때는 검색 결과 표시
     if (!selectedDate) return concerts;
     return concerts.filter((c) => c.date === selectedDate);
   }, [concerts, selectedDate, searchQuery, searchResults]);
+
+  const isSearching = Boolean(searchQuery.trim());
 
   return (
     <div className="app">
@@ -210,13 +214,8 @@ export default function App() {
           <p className="hero-sub">
             캘린더에서 날짜를 고르고, 콘서트를 눌러 상세 정보를 확인하세요.
           </p>
-          <button
-            className="scroll-cue"
-            onClick={() =>
-              listRef.current?.scrollIntoView({ behavior: "smooth" })
-            }
-          >
-            이번 달 콘서트 보기 ↓
+          <button className="scroll-cue" onClick={() => scrollToRef(calendarRef)}>
+            시작하기 ↓
           </button>
         </div>
       </header>
@@ -227,158 +226,117 @@ export default function App() {
         </div>
       )}
 
+      {/* 상단 섹션 네비게이션 (스크롤 시 고정) */}
+      <nav className="section-nav">
+        <div className="section-nav-inner">
+          <button onClick={() => scrollToRef(calendarRef)}>📅 캘린더</button>
+          <button onClick={() => scrollToRef(concertsRef)}>🎵 콘서트 일정</button>
+          <button onClick={() => scrollToRef(venuesRef)}>🏟️ 공연장 정보</button>
+          <button onClick={() => scrollToRef(gameRef)}>🎫 티켓팅 게임</button>
+        </div>
+      </nav>
+
       <main className="content">
-        <section className="tabs-section">
-          <div className="tabs">
-            <button
-              className={`tab ${activeTab === "concerts" ? "active" : ""}`}
-              onClick={() => setActiveTab("concerts")}
-            >
-              🎵 콘서트 일정
-            </button>
-            <button
-              className={`tab ${activeTab === "venues" ? "active" : ""}`}
-              onClick={() => setActiveTab("venues")}
-            >
-              🏟️ 공연장 정보
-            </button>
+        {/* 1. 캘린더 */}
+        <section className="calendar-section section-anchor" ref={calendarRef}>
+          <Calendar
+            year={year}
+            month={month}
+            concerts={concerts}
+            selectedDate={selectedDate}
+            onPrev={goPrev}
+            onNext={goNext}
+            onToday={goToday}
+            onSelectDate={onSelectDate}
+          />
+        </section>
+
+        {/* 2. 콘서트 일정 */}
+        <section className="list-section section-anchor" ref={concertsRef}>
+          <form className="search-form" onSubmit={handleSearch}>
+            <div className="search-box">
+              <input
+                type="search"
+                className="search-input"
+                placeholder="아티스트, 공연명, 공연장 검색…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button type="button" className="search-clear" onClick={clearSearch} aria-label="검색 초기화">✕</button>
+              )}
+              <button type="submit" className="search-btn">🔍</button>
+            </div>
+          </form>
+
+          <div className="list-header">
+            <h2>
+              {isSearching
+                ? (searching ? "검색 중…" : `"${searchQuery.trim()}" 검색 결과 (${searchResults.length}건)`)
+                : selectedDate
+                  ? `${selectedDate} 콘서트`
+                  : `${year}년 ${month + 1}월 콘서트`}
+            </h2>
+            {isSearching ? (
+              <button className="clear-filter" onClick={clearSearch}>검색 취소</button>
+            ) : selectedDate ? (
+              <button className="clear-filter" onClick={() => setSelectedDate(null)}>전체 보기</button>
+            ) : null}
+          </div>
+
+          {loading && <div className="status">불러오는 중…</div>}
+          {error && <div className="status error">오류: {error}</div>}
+
+          {!loading && !error && visibleConcerts.length === 0 && (
+            <div className="status empty">
+              {isSearching
+                ? "검색 결과가 없어요."
+                : selectedDate
+                  ? "이 날에는 등록된 콘서트가 없어요."
+                  : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
+            </div>
+          )}
+
+          <div className="concert-list">
+            {(isSearching || listExpanded ? visibleConcerts : visibleConcerts.slice(0, PREVIEW_COUNT)).map((c) => (
+              <ConcertCard key={c.id} concert={c} onClick={openConcert} />
+            ))}
+          </div>
+
+          {!loading && !error && !isSearching && visibleConcerts.length > PREVIEW_COUNT && (
+            <div className="expand-wrapper">
+              <button className="expand-btn" onClick={() => setListExpanded(!listExpanded)}>
+                {listExpanded ? "접기 ↑" : `펼쳐보기 (${visibleConcerts.length - PREVIEW_COUNT}개 더 보기) ↓`}
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* 3. 공연장 정보 */}
+        <section className="list-section section-anchor" ref={venuesRef}>
+          <div className="list-header">
+            <h2>공연장 정보</h2>
+          </div>
+
+          {venuesLoading && <div className="status">불러오는 중…</div>}
+          {venuesError && <div className="status error">오류: {venuesError}</div>}
+
+          {!venuesLoading && !venuesError && venues.length === 0 && (
+            <div className="status empty">등록된 공연장이 없어요.</div>
+          )}
+
+          <div className="venue-list">
+            {venues.map((v) => (
+              <VenueCard key={v.id} venue={v} onClick={openVenue} />
+            ))}
           </div>
         </section>
 
-        {activeTab === "concerts" && (
-          <>
-            {/* 검색창 */}
-            <form className="search-form" onSubmit={handleSearch}>
-              <div className="search-box">
-                <input
-                  type="search"
-                  className="search-input"
-                  placeholder="아티스트, 공연명, 공연장 검색…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                {searchQuery && (
-                  <button type="button" className="search-clear" onClick={clearSearch} aria-label="검색 초기화">✕</button>
-                )}
-                <button type="submit" className="search-btn">🔍</button>
-              </div>
-            </form>
-
-            {/* 검색 결과 */}
-            {searchQuery.trim() ? (
-              <section className="list-section" ref={listRef}>
-                <div className="list-header">
-                  <h2>
-                    {searching
-                      ? "검색 중…"
-                      : `"${searchQuery.trim()}" 검색 결과 (${searchResults.length}건)`}
-                  </h2>
-                  <button className="clear-filter" onClick={clearSearch}>검색 취소</button>
-                </div>
-                {searching && <div className="status">검색 중…</div>}
-                {!searching && searchResults.length === 0 && (
-                  <div className="status empty">검색 결과가 없어요.</div>
-                )}
-                <div className="concert-list">
-                  {searchResults.map((c) => (
-                    <ConcertCard key={c.id} concert={c} onClick={openConcert} />
-                  ))}
-                </div>
-              </section>
-            ) : (
-              <>
-                <section className="calendar-section">
-                  <Calendar
-                    year={year}
-                    month={month}
-                    concerts={concerts}
-                    selectedDate={selectedDate}
-                    onPrev={goPrev}
-                    onNext={goNext}
-                    onToday={goToday}
-                    onSelectDate={onSelectDate}
-                  />
-                </section>
-
-                <section className="list-section" ref={listRef}>
-                  <div className="list-header">
-                    <h2>
-                      {selectedDate
-                        ? `${selectedDate} 콘서트`
-                        : `${year}년 ${month + 1}월 콘서트`}
-                    </h2>
-                    {selectedDate && (
-                      <button
-                        className="clear-filter"
-                        onClick={() => setSelectedDate(null)}
-                      >
-                        전체 보기
-                      </button>
-                    )}
-                  </div>
-
-                  {loading && <div className="status">불러오는 중…</div>}
-                  {error && <div className="status error">오류: {error}</div>}
-
-                  {!loading && !error && visibleConcerts.length === 0 && (
-                    <div className="status empty">
-                      {selectedDate
-                        ? "이 날에는 등록된 콘서트가 없어요."
-                        : "이번 달에는 등록된 콘서트가 없어요. 다른 달을 확인해 보세요."}
-                    </div>
-                  )}
-
-                  <div className="concert-list">
-                    {(listExpanded ? visibleConcerts : visibleConcerts.slice(0, PREVIEW_COUNT)).map((c) => (
-                      <ConcertCard key={c.id} concert={c} onClick={openConcert} />
-                    ))}
-                  </div>
-
-                  {!loading && !error && visibleConcerts.length > PREVIEW_COUNT && (
-                    <div className="expand-wrapper">
-                      <button
-                        className="expand-btn"
-                        onClick={() => setListExpanded(!listExpanded)}
-                      >
-                        {listExpanded ? "접기 ↑" : `펼쳐보기 (${visibleConcerts.length - PREVIEW_COUNT}개 더 보기) ↓`}
-                      </button>
-                    </div>
-                  )}
-                </section>
-              </>
-            )}
-          </>
-        )}
-
-        {activeTab === "venues" && (
-          <section className="list-section" ref={listRef}>
-            <div className="list-header">
-              <h2>공연장 정보</h2>
-            </div>
-
-            {loading && <div className="status">불러오는 중…</div>}
-            {error && <div className="status error">오류: {error}</div>}
-
-            {!loading && !error && venues.length === 0 && (
-              <div className="status empty">등록된 공연장이 없어요.</div>
-            )}
-
-            <div className="venue-list">
-              {venues.map((v) => (
-                <VenueCard key={v.id} venue={v} onClick={openVenue} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="game-section" ref={gameRef}>
+        {/* 4. 티켓팅 연습 게임 */}
+        <section className="game-section section-anchor" ref={gameRef}>
           <div className="list-header">
             <h2>🎫 티켓팅 연습 게임</h2>
-            <button
-              className="clear-filter"
-              onClick={toggleGame}
-              aria-expanded={gameOpen}
-            >
+            <button className="clear-filter" onClick={toggleGame} aria-expanded={gameOpen}>
               {gameOpen ? "게임 닫기" : "게임 열기"}
             </button>
           </div>
