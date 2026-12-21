@@ -5,6 +5,14 @@ import { sampleConcerts, sampleVenues } from "./sampleData.js";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
+// 운영 DB가 갱신되기 전에도 확인된 공연장 정보를 일관되게 표시한다.
+const correctedVenue = sampleVenues.find((venue) => venue.id === "myeonghwa-livehall");
+function applyVenueCorrection(venue) {
+  if (!venue || (venue.id !== "myeonghwa-livehall" && venue.name !== "명화라이브홀")) return venue;
+  const { id, ...details } = correctedVenue;
+  return { ...venue, ...details };
+}
+
 // "YYYY-MM-DD" -> "YYYY-MM"
 function monthOf(dateStr) {
   return String(dateStr).slice(0, 7);
@@ -103,7 +111,8 @@ export async function fetchVenues() {
   }
   const res = await fetch(`${BASE}/venues`);
   if (!res.ok) throw new Error(`공연장 목록 조회 실패 (${res.status})`);
-  return await res.json();
+  const venues = await res.json();
+  return venues.map(applyVenueCorrection);
 }
 
 /** 공연장 상세 */
@@ -116,5 +125,5 @@ export async function fetchVenueById(id) {
   }
   const res = await fetch(`${BASE}/venues/${encodeURIComponent(id)}`);
   if (!res.ok) throw new Error(`공연장 상세 조회 실패 (${res.status})`);
-  return await res.json();
+  return applyVenueCorrection(await res.json());
 }
