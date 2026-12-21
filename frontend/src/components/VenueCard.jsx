@@ -18,7 +18,7 @@ export default function VenueCard({ venue, onClick }) {
       </div>
       <div className="venue-card-body">
         <p className="venue-capacity">
-          수용 인원: {venue.capacity.toLocaleString()}명
+          수용 인원: {venue.capacityNote || (Number.isFinite(venue.capacity) ? `${venue.capacity.toLocaleString()}명` : "확인 필요")}
           {breakdown && <span className="venue-capacity-sub"> ({breakdown})</span>}
         </p>
         <p className="venue-address">{venue.address}</p>

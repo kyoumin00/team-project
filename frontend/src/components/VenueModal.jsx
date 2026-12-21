@@ -1,3 +1,8 @@
+function capacityText(value) {
+  if (!Number.isFinite(value) || value < 0) return "확인 필요";
+  return value === 0 ? "없음" : `${value.toLocaleString()}명`;
+}
+
 export default function VenueModal({ venue, onClose }) {
   if (!venue) return null;
 
@@ -18,13 +23,13 @@ export default function VenueModal({ venue, onClose }) {
 
         <div className="venue-modal-section">
           <h3>👥 수용 인원</h3>
-          <p><strong>총 {venue.capacity.toLocaleString()}명</strong></p>
+          <p><strong>{venue.capacityNote || (Number.isFinite(venue.capacity) ? `총 ${venue.capacity.toLocaleString()}명` : "총 인원 확인 필요")}</strong></p>
           <div className="venue-capacity-split">
             <span className="cap-chip cap-standing">
-              스탠딩 {venue.capacityStanding > 0 ? `${venue.capacityStanding.toLocaleString()}명` : "없음"}
+              스탠딩 {capacityText(venue.capacityStanding)}
             </span>
             <span className="cap-chip cap-seated">
-              좌석 {venue.capacitySeated > 0 ? `${venue.capacitySeated.toLocaleString()}명` : "없음"}
+              좌석 {capacityText(venue.capacitySeated)}
             </span>
           </div>
           {venue.seatingInfo && <p className="venue-detail">{venue.seatingInfo}</p>}

@@ -56,26 +56,22 @@
     "id": "myeonghwa-livehall",
     "name": "명화라이브홀",
     "city": "서울",
-    "address": "서울특별시 마포구 와우산로29가길 30",
-    "capacity": 500,
-    "capacityStanding": 300,
-    "capacitySeated": 200,
-    "seatingInfo": "스탠딩 300석, 지정석 200석으로 구성된 소규모 라이브 공연장. 총 500명 수용.",
+    "address": "서울특별시 영등포구 버드나루로 30",
+    "capacity": null,
+    "capacityNote": "공식 안내 약 1,500석 규모",
+    "capacityStanding": null,
+    "capacitySeated": null,
+    "seatingInfo": "공연 기획에 따라 스탠딩과 지정석 배정이 달라집니다. 해당 공연의 예매 안내를 확인하세요.",
     "transportation": {
-      "subway": "지하철 2호선 홍대입구역 9번 출구 도보 10분",
-      "bus": "간선 760, 지선 7013, 7016 홍익대학교 정류장 하차 도보 5분",
-      "parking": "주차 공간 협소 (대중교통 필수 권장)"
+      "subway": "5호선 영등포시장역 3번 출구 도보 약 13분",
+      "bus": "영등포03번 근로복지공단·서울남부지사 정류장 하차",
+      "parking": "건물 내 주차장 이용 불가"
     },
     "mapUrl": "https://map.naver.com/p/search/명화라이브홀",
     "seatViewUrl": "https://search.naver.com/search.naver?query=명화라이브홀%20시야%20후기",
-    "facilities": [
-      "1층 로비 카페 및 굿즈샵",
-      "소형 편의점 (도보 2분 거리)",
-      "화장실 (각 층)",
-      "장애인 편의시설 제한적"
-    ],
-    "website": "https://www.myeonghwalivehall.com",
-    "description": "홍대 인근 인디/힙합 공연 전문 라이브홀. 아티스트와의 거리가 가까운 소규모 공연에 최적화."
+    "facilities": ["지하 1층 물품보관소 및 화장실", "1층 티켓부스·MD 판매부스"],
+    "website": "https://mhlivehall.kr/",
+    "description": "영등포·여의도 인근의 라이브 공연장. 공연과 쇼케이스 등 다양한 행사를 진행합니다."
   },
   {
     "id": "kspo-dome",

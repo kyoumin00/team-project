@@ -62,7 +62,7 @@ export async function searchConcerts(query) {
     ).sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  // AWS: 등록된 월 목록을 하드코딩 대신 현재±3개월 범위로 조회
+  // AWS: 현재 기준 지난달부터 4개월 후까지 조회
   const months = [];
   const now = new Date();
   for (let offset = -1; offset <= 4; offset++) {
@@ -72,10 +72,7 @@ export async function searchConcerts(query) {
 
   const all = await Promise.all(
     months.map((m) =>
-      fetch(`${BASE}/concerts?month=${encodeURIComponent(m)}`)
-        .then((r) => r.ok ? r.json() : { items: [] })
-        .then((d) => d.items ?? [])
-        .catch(() => [])
+      fetchConcertsByMonth(m)
     )
   );
 

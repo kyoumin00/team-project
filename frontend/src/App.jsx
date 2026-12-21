@@ -27,8 +27,13 @@ export default function App() {
   const PREVIEW_COUNT = 3; // 접힌 상태에서 보여줄 개수
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [searching, setSearching] = useState(false);
+  const [searchResult, setSearchResult] = useState(null);
+  const [searchAttempt, setSearchAttempt] = useState(0);
+  const query = searchQuery.trim();
+  const searchMatches = searchResult?.query === query;
+  const searchResults = searchMatches ? searchResult.items : [];
+  const searching = Boolean(query) && !searchMatches;
+  const searchError = searchMatches ? searchResult.error : null;
   const [modalConcert, setModalConcert] = useState(null);
   const [modalVenue, setModalVenue] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
@@ -131,6 +136,8 @@ export default function App() {
 
   // 캘린더 날짜 클릭 → 해당 날짜로 필터 + 콘서트 목록으로 스크롤
   const onSelectDate = useCallback((dateStr) => {
+    setSearchQuery("");
+    setSearchResult(null);
     setSelectedDate((prev) => (prev === dateStr ? null : dateStr));
     setListExpanded(true); // 날짜 선택 시 전체 펼침
     requestAnimationFrame(() => scrollToRef(concertsRef));
@@ -170,30 +177,35 @@ export default function App() {
     setModalLoading(false);
   }, []);
 
-  // 검색
-  const handleSearch = useCallback(async (e) => {
+  // 입력이 멈추면 검색하고, 이전 요청의 늦은 응답은 무시한다.
+  useEffect(() => {
+    if (!query) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const items = await searchConcerts(query);
+        if (!cancelled) setSearchResult({ query, items, error: null });
+      } catch (err) {
+        if (!cancelled) setSearchResult({ query, items: [], error: err.message || "검색 실패" });
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, searchAttempt]);
+
+  const handleSearch = useCallback((e) => {
     e.preventDefault();
-    const q = searchQuery.trim();
-    if (!q) {
-      setSearchResults([]);
-      return;
-    }
-    setSearching(true);
-    setError(null);
-    try {
-      const results = await searchConcerts(q);
-      setSearchResults(results);
-    } catch (err) {
-      setError(err.message || "검색 실패");
-      setSearchResults([]);
-    } finally {
-      setSearching(false);
+    if (searchQuery.trim()) {
+      setSearchResult(null);
+      setSearchAttempt((n) => n + 1);
     }
   }, [searchQuery]);
 
   const clearSearch = useCallback(() => {
     setSearchQuery("");
-    setSearchResults([]);
+    setSearchResult(null);
   }, []);
 
   // 선택 날짜/검색에 따라 콘서트 목록 필터
@@ -272,7 +284,7 @@ export default function App() {
           <div className="list-header">
             <h2>
               {isSearching
-                ? (searching ? "검색 중…" : `"${searchQuery.trim()}" 검색 결과 (${searchResults.length}건)`)
+                ? (searching ? "검색 중…" : searchError ? `"${query}" 검색 실패` : `"${query}" 검색 결과 (${searchResults.length}건)`)
                 : selectedDate
                   ? `${selectedDate} 콘서트`
                   : `${year}년 ${month + 1}월 콘서트`}
@@ -284,10 +296,11 @@ export default function App() {
             ) : null}
           </div>
 
-          {loading && <div className="status">불러오는 중…</div>}
-          {error && <div className="status error">오류: {error}</div>}
+          {loading && !isSearching && <div className="status">불러오는 중…</div>}
+          {error && !isSearching && <div className="status error">오류: {error}</div>}
+          {searchError && isSearching && <div className="status error">검색 오류: {searchError}</div>}
 
-          {!loading && !error && visibleConcerts.length === 0 && (
+          {(isSearching || (!loading && !error)) && !searching && !searchError && visibleConcerts.length === 0 && (
             <div className="status empty">
               {isSearching
                 ? "검색 결과가 없어요."
